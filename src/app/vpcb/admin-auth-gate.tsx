@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { auth } from "../../lib/firebase";
 
-const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim().toLowerCase() ?? "";
+const adminEmail = (process.env.NEXT_PUBLIC_ADMIN_EMAIL?.trim() || "saibalajimalisetty@gmail.com").toLowerCase();
 
 export default function AdminAuthGate({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -34,7 +34,7 @@ export default function AdminAuthGate({ children }: { children: React.ReactNode 
     event.preventDefault();
     setError("");
     if (!adminEmail) {
-      setError("Set NEXT_PUBLIC_ADMIN_EMAIL in .env.local before signing in.");
+      setError("Admin sign-in is not configured. Set NEXT_PUBLIC_ADMIN_EMAIL in the deployment environment and redeploy.");
       return;
     }
     setBusy(true);

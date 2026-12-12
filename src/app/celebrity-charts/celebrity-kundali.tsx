@@ -4,8 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { PlanetPlacement } from "./birth-chart-calculator";
-import { celebrityChartImageUrl, CELEBRITY_CHART_IMAGE_VERSION } from "./chart-image-url";
-import { celebrities } from "./celebrity-data";
+import { celebrityChartImageUrl, highFidelityChartImageUrl } from "./chart-image-url";
+import { celebrities, SHOW_CELEBRITY_PORTRAITS } from "./celebrity-data";
 import { celebrityDetailUrl } from "./celebrity-detail-url";
 
 const signs = ["Aries", "Taurus", "Gemini", "Cancer", "Leo", "Virgo", "Libra", "Scorpio", "Sagittarius", "Capricorn", "Aquarius", "Pisces"];
@@ -144,9 +144,7 @@ function InlineKundaliChart({ name, style, positions }: { name: string; style: "
 export default function CelebrityKundali({ name, slug, positions = [], chartImages, renderImages = true, bannerAction = "app", birthDate, birthTime, suggestionProfiles = celebrities }: { name: string; slug: string; positions?: PlanetPlacement[]; chartImages?: { south?: string; north?: string }; renderImages?: boolean; bannerAction?: "app" | "birth-chart"; birthDate?: string; birthTime?: string; suggestionProfiles?: Array<{ slug: string; name: string; image?: string }> }) {
   const chartUrlForStyle = (style: "south" | "north") => {
     const savedChartUrl = chartImages?.[style];
-    return savedChartUrl?.startsWith(`/actor-birth-chart/${slug}/kundali.svg`) && savedChartUrl.includes(`v=${CELEBRITY_CHART_IMAGE_VERSION}`)
-      ? savedChartUrl
-      : celebrityChartImageUrl({ slug, name, positions, style });
+    return savedChartUrl ? highFidelityChartImageUrl(savedChartUrl) : celebrityChartImageUrl({ slug, name, positions, style });
   };
   const byName = new Map(positions.map((position) => [position.name, position]));
   const currentIndex = suggestionProfiles.findIndex((person) => person.slug === slug);
@@ -169,7 +167,7 @@ export default function CelebrityKundali({ name, slug, positions = [], chartImag
     </aside>
     {bannerAction === "birth-chart" && <nav className="celebrity-profile-suggestions" aria-label="More celebrity birth charts">
       <h2>Explore other celebrity charts</h2>
-      <div>{suggestedCelebrities.map((person) => <Link key={person.slug} href={celebrityDetailUrl(person.slug)}><span className="celebrity-suggestion-photo">{person.image ? <Image src={person.image} alt="" fill sizes="36px" unoptimized /> : <span>{person.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</span>}</span><b>{person.name}</b><i aria-hidden="true">↗</i></Link>)}</div>
+      <div>{suggestedCelebrities.map((person) => <Link key={person.slug} href={celebrityDetailUrl(person.slug)}>{SHOW_CELEBRITY_PORTRAITS && <span className="celebrity-suggestion-photo">{person.image ? <Image src={person.image} alt="" fill sizes="36px" unoptimized /> : <span>{person.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</span>}</span>}<b>{person.name}</b><i aria-hidden="true">↗</i></Link>)}</div>
     </nav>}
     <section className="celebrity-positions-card" aria-label={`${name} planetary positions`}>
       <div className="celebrity-positions-scroll"><table><thead><tr>{positionColumns.map((column) => <th key={column}>{column}</th>)}</tr></thead>

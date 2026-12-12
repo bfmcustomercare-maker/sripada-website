@@ -267,10 +267,46 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
 
 
 
+// Validate ../../src/app/birth-chart/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/birth-chart">> = Specific
+  const handler = {} as typeof import("../../src/app/birth-chart/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/celebrity-Kundali/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/celebrity-Kundali">> = Specific
+  const handler = {} as typeof import("../../src/app/celebrity-Kundali/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/layout.tsx
 {
   type __IsExpected<Specific extends LayoutConfig<"/">> = Specific
   const handler = {} as typeof import("../../src/app/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/marriage-compatibility/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/marriage-compatibility">> = Specific
+  const handler = {} as typeof import("../../src/app/marriage-compatibility/layout.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/marriage-compatibility/result/layout.tsx
+{
+  type __IsExpected<Specific extends LayoutConfig<"/marriage-compatibility/result">> = Specific
+  const handler = {} as typeof import("../../src/app/marriage-compatibility/result/layout.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

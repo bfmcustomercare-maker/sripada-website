@@ -282,6 +282,8 @@
 .learn-admin-field textarea { width: 100%; border: 1px solid #ded7cf; border-radius: 7px; background: #fff; color: #26211d; font: 400 15px/1.6 Arial, sans-serif; }
 .learn-admin-field input,
 .learn-admin-field select { min-height: 44px; padding: 0 11px; }
+.learn-admin-field input[type="date"],
+.learn-admin-field input[type="time"] { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
 .learn-admin-field textarea { min-height: 220px; padding: 12px; resize: vertical; }
 .learn-admin-field input:focus,
 .learn-admin-field select:focus,

@@ -1,4 +1,5 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
+import { unstable_cache } from "next/cache";
 import { collection, doc, getDoc, getDocs, getFirestore } from "firebase/firestore";
 import { firebaseConfig } from "./firebase-config";
 import { celebrities, type Celebrity } from "../app/celebrity-charts/celebrity-data";
@@ -7,7 +8,7 @@ import { defaultYearlyData, isEditableYearlyData, type EditableYearlyData } from
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-export async function getPublicCelebrityProfiles(): Promise<Celebrity[]> {
+const readCachedCelebrityProfiles = unstable_cache(async (): Promise<Celebrity[]> => {
   try {
     const snapshot = await getDocs(collection(db, "celebrities"));
     const profiles = new Map(celebrities.map((person) => [person.slug, person]));
@@ -20,6 +21,10 @@ export async function getPublicCelebrityProfiles(): Promise<Celebrity[]> {
   } catch {
     return celebrities;
   }
+}, ["public-celebrity-profiles-v1"], { revalidate: 60 });
+
+export async function getPublicCelebrityProfiles(): Promise<Celebrity[]> {
+  return readCachedCelebrityProfiles();
 }
 
 export async function getPublicCelebrityProfile(slug: string): Promise<Celebrity | null> {
@@ -39,7 +44,7 @@ export async function getPublicCelebrityMedia(slug: string, kind: "portrait" | "
   }
 }
 
-export async function getPublicYearlyHoroscope(): Promise<EditableYearlyData> {
+const readCachedYearlyHoroscope = unstable_cache(async (): Promise<EditableYearlyData> => {
   try {
     const snapshot = await getDoc(doc(db, "yearlyHoroscope", "current"));
     const data = snapshot.exists() ? snapshot.data() : null;
@@ -47,4 +52,8 @@ export async function getPublicYearlyHoroscope(): Promise<EditableYearlyData> {
   } catch {
     return defaultYearlyData();
   }
+}, ["public-yearly-horoscope-v1"], { revalidate: 60 });
+
+export async function getPublicYearlyHoroscope(): Promise<EditableYearlyData> {
+  return readCachedYearlyHoroscope();
 }

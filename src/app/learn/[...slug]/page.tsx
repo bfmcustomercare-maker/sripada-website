@@ -43,7 +43,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (topic.kind === "combination") title = `${topic.graha.name} in the ${houseName(topic.houseIndex)} in ${topic.rashi.name}`;
   if (topic.kind === "house") title = `The ${houseName(topic.houseIndex)} in Vedic Astrology`;
   if (topic.kind === "nakshatra") title = `${topic.nakshatra.name} Nakshatra`;
-  return { title: `${title} | Sripada Learn`, description: `Explore the ${title.toLowerCase()} guide in the Sripada Vedic astrology learning center.` };
+  const description = topic.kind === "graha"
+    ? `Learn what ${topic.graha.name} represents in Vedic astrology, including its traditional qualities and how its placement is explored across the twelve houses and Rashis.`
+    : topic.kind === "placement"
+      ? `Explore the traditional Vedic astrology meaning of ${topic.graha.name} in the ${houseName(topic.houseIndex)}. Review key themes and continue to its twelve Rashi combinations.`
+      : topic.kind === "combination"
+        ? `Explore ${topic.graha.name} in the ${houseName(topic.houseIndex)} in ${topic.rashi.name}, with traditional Vedic astrology themes and links to related planetary placements.`
+        : topic.kind === "house"
+          ? `Learn what the ${houseName(topic.houseIndex)} represents in Vedic astrology and explore how the nine grahas are traditionally interpreted in this area of life.`
+          : `Learn about ${topic.nakshatra.name} Nakshatra, its place among the twenty-seven lunar mansions, and related Vedic astrology concepts in the Sripada learning guide.`;
+  return { title: `${title} | Sripada Learn`, description };
 }
 
 export default async function LearnTopicPage({ params }: PageProps) {

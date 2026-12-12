@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getPublicYearlyHoroscope } from "../../lib/firebase-server";
 import yearlyData from "./yearly-data.json";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: `Yearly Horoscope ${yearlyData.year} | Sripada`,
@@ -12,5 +12,5 @@ export const metadata: Metadata = {
 
 export default async function YearlyHoroscopePage(): Promise<never> {
   const data = await getPublicYearlyHoroscope();
-  redirect(`/${data.year}-yearly-horoscope/aries`);
+  redirect(`/yearly-horoscope/aries?year=${data.year}`);
 }

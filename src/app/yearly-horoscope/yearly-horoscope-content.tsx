@@ -24,7 +24,7 @@ const readingSections: { key: keyof Pick<EditableYearlySign, "jobBusiness" | "fi
 
 export function YearlySignGrid({ selectedId, year = yearlyData.year }: { selectedId?: string; year?: number }) {
   return <div className="yearly-sign-grid" aria-label="Select your zodiac sign">
-    {yearlySigns.map((sign) => <Link className={`yearly-sign ${selectedId === sign.id ? "selected" : ""}`} aria-current={selectedId === sign.id ? "page" : undefined} href={`/${year}-yearly-horoscope/${yearlySlug(sign)}`} key={sign.id}>
+    {yearlySigns.map((sign) => <Link className={`yearly-sign ${selectedId === sign.id ? "selected" : ""}`} aria-current={selectedId === sign.id ? "page" : undefined} href={`/yearly-horoscope/${yearlySlug(sign)}?year=${year}`} key={sign.id}>
       <Image src={sign.icon} alt={`${sign.name} Rashi`} width={58} height={58} />
       <span>{sign.name}</span>
     </Link>)}

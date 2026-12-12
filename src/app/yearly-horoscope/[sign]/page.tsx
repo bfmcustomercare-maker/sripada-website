@@ -6,7 +6,7 @@ import { getPublicYearlyHoroscope } from "../../../lib/firebase-server";
 import "../yearly-horoscope.css";
 
 type PageProps = { params: Promise<{ sign: string }>; searchParams: Promise<{ year?: string }> };
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 const findSign = (slug: string) => yearlySigns.find((sign) => yearlySlug(sign) === slug.toLowerCase());
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://sripadapanchaang.com").replace(/\/$/, "");
 
@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const sign = findSign(slug);
   if (!sign) return { title: "Rashi not found | Sripada" };
   const data = await getPublicYearlyHoroscope();
-  const canonical = `${siteUrl}/${data.year}-yearly-horoscope/${yearlySlug(sign)}`;
+  const canonical = `${siteUrl}/yearly-horoscope/${yearlySlug(sign)}?year=${data.year}`;
   const title = `${sign.name} Yearly Horoscope ${data.year} | Sripada`;
   const description = `Read the ${data.year} ${sign.name} yearly horoscope and Rashi Phalalu for career, finances, family, education, and health. Explore annual predictions from Sripada.`;
   return {
@@ -33,11 +33,11 @@ export default async function YearlyHoroscopeSignPage({ params, searchParams }: 
   const sign = findSign(slug);
   if (!sign) notFound();
   const data = await getPublicYearlyHoroscope();
-  if (!requestedYear) redirect(`/${data.year}-yearly-horoscope/${yearlySlug(sign)}`);
-  if (Number(requestedYear) !== data.year) redirect(`/${data.year}-yearly-horoscope/${yearlySlug(sign)}`);
+  if (!requestedYear) redirect(`/yearly-horoscope/${yearlySlug(sign)}?year=${data.year}`);
+  if (Number(requestedYear) !== data.year) redirect(`/yearly-horoscope/${yearlySlug(sign)}?year=${data.year}`);
   const reading = data.signs.find((item) => item.id === sign.id);
   if (!reading) notFound();
-  const canonical = `${siteUrl}/${data.year}-yearly-horoscope/${yearlySlug(sign)}`;
+  const canonical = `${siteUrl}/yearly-horoscope/${yearlySlug(sign)}?year=${data.year}`;
 
   return <main className="yearly-page">
     <SiteHeader />

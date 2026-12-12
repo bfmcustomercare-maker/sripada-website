@@ -58,6 +58,10 @@ async function loadSweph(): Promise<SwephWasm> {
   return swephPromise;
 }
 
+export function preloadBirthChartEngine(): Promise<void> {
+  return loadSweph().then(() => undefined);
+}
+
 function normalize(value: number) {
   return ((value % 360) + 360) % 360;
 }

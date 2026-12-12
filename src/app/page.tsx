@@ -6,8 +6,6 @@ import WeekdaySloka from "./weekday-sloka";
 import RotatingFeature from "./rotating-feature";
 import SiteHeader from "./site-header";
 
-export const dynamic = "force-dynamic";
-
 export default function Home() {
   const yearlyHoroscopeUrl = "/yearly-horoscope";
   return <main className="home-page">
@@ -23,7 +21,7 @@ export default function Home() {
         <PlanetStrip />
         <div className="hero-actions">
           <Link className="hero-action-primary" href="/learn">Learn <span>↗</span></Link>
-          <Link className="hero-action-secondary" href={yearlyHoroscopeUrl} prefetch={false}>Yearly Horoscope <span>↗</span></Link>
+          <Link className="hero-action-secondary" href={yearlyHoroscopeUrl}>Yearly Horoscope <span>↗</span></Link>
         </div>
         <blockquote className="leader-quote"><strong>“A good leader always climbs the highest mountain before a battle. He needs to see… as far as he can see.”</strong></blockquote>
       </div>

@@ -12,12 +12,12 @@
 .celebrity-search input::placeholder { color: #a69a8d; }
 .celebrity-search kbd { padding: 4px 6px; border: 1px solid #eee7dd; border-radius: 4px; color: #9a8e82; font: 10px Arial, sans-serif; }
 .celebrity-directory { max-width: 1120px; margin: 0 auto; padding: 4px 24px 62px; }
-.celebrity-alphabet { display: flex; width: calc(100% - 24px); flex-wrap: wrap; gap: 6px; margin-left: 24px; padding: 14px; border: 1px solid #eee5d8; border-radius: 8px; background: #fff; }
-.celebrity-alphabet button { min-width: 32px; height: 32px; border: 0; border-radius: 5px; background: transparent; color: #594a40; font-size: 11px; font-weight: 700; }
+.celebrity-alphabet { display: grid; width: min(calc(100% - 24px), 540px); grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; margin: 0 auto; padding: 10px; border: 1px solid #eee5d8; border-radius: 8px; background: #fff; }
+.celebrity-alphabet button { min-width: 0; height: 30px; padding: 0 3px; border: 0; border-radius: 5px; background: transparent; color: #594a40; font-size: 10px; font-weight: 700; }
 .celebrity-alphabet button:not(:disabled):hover,
 .celebrity-alphabet button.active { background: #b70003; color: #fff; }
 .celebrity-alphabet button:disabled { color: #c7beb3; cursor: default; }
-.celebrity-alphabet button:first-child { width: auto; padding: 0 10px; }
+.celebrity-alphabet button:first-child { width: auto; padding: 0 6px; }
 .celebrity-list-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 30px 0 15px; }
 .celebrity-list-heading > div > span { color: #9d7b4b; font-size: 9px; font-weight: 700; letter-spacing: 1.3px; }
 .celebrity-list-heading h2 { margin: 6px 0 0; color: #3c3028; font: 500 26px Georgia, serif; }
@@ -223,8 +223,8 @@
   .celebrity-app-banner a { justify-content: center; }
   .celebrity-hero { padding: 36px 17px 25px; }
   .celebrity-directory { padding: 0 17px 45px; }
-  .celebrity-alphabet { gap: 3px; padding: 9px; }
-  .celebrity-alphabet button { min-width: 27px; height: 30px; font-size: 10px; }
+  .celebrity-alphabet { width: 100%; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin: 0 auto; padding: 9px; }
+  .celebrity-alphabet button { min-width: 0; height: 30px; font-size: 10px; }
   .celebrity-list-heading h2 { font-size: 23px; }
   .celebrity-footer { padding: 0 17px 24px; }
   .celebrity-detail-wrap { padding: 17px 15px 42px; }

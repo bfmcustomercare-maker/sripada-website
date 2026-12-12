@@ -4,7 +4,7 @@
 type AppRoutes = "/" | "/[slug]" | "/actor-birth-chart/[slug]" | "/birth-chart" | "/celebrity-Kundali" | "/celebrity-Kundali/[detail]" | "/celebrity-charts" | "/celebrity-charts/[slug]" | "/learn" | "/learn/[...slug]" | "/marriage-compatibility" | "/marriage-compatibility/result" | "/planet-results/sun-in-first-house" | "/vpcb" | "/vpcb/celebrities" | "/vpcb/learn" | "/vpcb/yearly-horoscope" | "/yearly-horoscope" | "/yearly-horoscope/[sign]"
 type AppRouteHandlerRoutes = "/actor-birth-chart/[slug]/kundali.svg" | "/actor-birth-chart/[slug]/portrait.jpg" | "/api/birth-places" | "/celebrity-charts/[slug]/kundali.svg" | "/celebrity-charts/[slug]/portrait.jpg"
 type PageRoutes = never
-type LayoutRoutes = "/" | "/vpcb"
+type LayoutRoutes = "/" | "/birth-chart" | "/celebrity-Kundali" | "/marriage-compatibility" | "/marriage-compatibility/result" | "/vpcb"
 type RedirectRoutes = never
 type RewriteRoutes = never
 type Routes = AppRoutes | PageRoutes | LayoutRoutes | RedirectRoutes | RewriteRoutes | AppRouteHandlerRoutes
@@ -42,6 +42,10 @@ export type ParamsOf<Route extends Routes> = ParamMap[Route]
 
 interface LayoutSlotMap {
   "/": never
+  "/birth-chart": never
+  "/celebrity-Kundali": never
+  "/marriage-compatibility": never
+  "/marriage-compatibility/result": never
   "/vpcb": never
 }
 

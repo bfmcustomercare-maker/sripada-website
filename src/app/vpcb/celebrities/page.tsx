@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
 import type { Celebrity } from "../../celebrity-charts/celebrity-data";
+import { SHOW_CELEBRITY_PORTRAITS } from "../../celebrity-charts/celebrity-data";
 import { celebrityRepository } from "../../celebrity-charts/celebrity-repository";
 import { calculateBirthChart, geocodeBirthPlace, searchBirthPlaces, type BirthPlaceSuggestion } from "../../celebrity-charts/birth-chart-calculator";
 import { celebrityChartImageUrl } from "../../celebrity-charts/chart-image-url";
@@ -124,16 +125,14 @@ export default function CelebrityAdminPage() {
       let completeProfile = profile;
       if (profile.planetPositions?.length) {
         setCalculating(true);
-        setNotice("Saving generated chart images to Firestore…");
+        setNotice("Uploading generated chart images to Cloudinary…");
         try {
-          const version = Date.now();
           const chartImages: { south?: string; north?: string } = {};
           for (const style of ["south", "north"] as const) {
             const response = await fetch(celebrityChartImageUrl({ slug, name, positions: profile.planetPositions, style, includeData: true }));
             if (!response.ok) throw new Error("Could not generate the chart image.");
             const image = await response.blob();
-            await saveCelebrityMedia(slug, `kundali-${style}`, image);
-            chartImages[style] = celebrityChartImageUrl({ slug, name, positions: profile.planetPositions, style, version });
+            chartImages[style] = await saveCelebrityMedia(slug, `kundali-${style}`, image);
           }
           completeProfile = { ...profile, chartImages };
         } finally {
@@ -226,10 +225,9 @@ export default function CelebrityAdminPage() {
       context.drawImage(image, cropX, cropY, side, side, 0, 0, 640, 640);
       const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob((value) => value ? resolve(value) : reject(new Error("Could not compress the portrait.")), "image/jpeg", 0.82));
       const slug = selectedSlug ?? (slugify(form.name) || `draft-${Date.now()}`);
-      await saveCelebrityMedia(slug, "portrait", blob);
-      const imageUrl = `/actor-birth-chart/${slug}/portrait.jpg?v=${Date.now()}`;
+      const imageUrl = await saveCelebrityMedia(slug, "portrait", blob);
       update("image", imageUrl);
-      setNotice("Portrait saved in Firestore. Save the profile to attach it.");
+      setNotice("Portrait uploaded to Cloudinary. Save the profile to attach it.");
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not process this image.");
     }
@@ -252,7 +250,7 @@ export default function CelebrityAdminPage() {
           <label className="learn-admin-field">Celebrity name<input required value={form.name} onChange={(event) => update("name", event.target.value)} placeholder="Full name" /></label>
           <label className="learn-admin-field">Image URL or site path<input value={form.image.startsWith("data:") ? "" : form.image} onChange={(event) => update("image", event.target.value)} placeholder={form.image.startsWith("data:") ? "Uploaded portrait is shown below" : "/celebrities/name.jpg"} /></label>
           <label className="learn-admin-field">Upload portrait<input type="file" accept="image/*" onChange={(event) => void uploadPortrait(event.target.files?.[0])} /><small>Image is center-cropped to square and compressed before saving.</small></label>
-          {form.image && <div className="celebrity-admin-photo-preview"><Image src={form.image} alt="Portrait preview" fill unoptimized sizes="112px" /><button type="button" onClick={() => update("image", "")}>Remove portrait</button></div>}
+          {SHOW_CELEBRITY_PORTRAITS && form.image && <div className="celebrity-admin-photo-preview"><Image src={form.image} alt="Portrait preview" fill unoptimized sizes="112px" /><button type="button" onClick={() => update("image", "")}>Remove portrait</button></div>}
           <div className="celebrity-admin-fields-row">
             <label className="learn-admin-field">Date of birth<input type="date" value={form.birthDate} onChange={(event) => update("birthDate", event.target.value)} /></label>
             <label className="learn-admin-field">Time of birth<input type="time" value={form.birthTime} onChange={(event) => update("birthTime", event.target.value)} /></label>

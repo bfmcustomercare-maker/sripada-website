@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import SiteHeader from "../site-header";
-import { calculateBirthChart, searchBirthPlaces, type BirthPlaceSuggestion } from "../celebrity-charts/birth-chart-calculator";
+import { calculateBirthChart, preloadBirthChartEngine, searchBirthPlaces, type BirthPlaceSuggestion } from "../celebrity-charts/birth-chart-calculator";
 import { calculateMatch, rashis, type MatchPerson } from "./matching";
 import { MatchResults } from "./match-results";
 import "./marriage-compatibility.css";
@@ -75,7 +75,11 @@ export default function MarriageCompatibilityPage() {
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to calculate compatibility. Please try again."); }
     finally { setBusy(false); }
   };
+  const prepareMatch = () => {
+    router.prefetch("/marriage-compatibility/result");
+    void preloadBirthChartEngine().catch(() => {});
+  };
   return <main className="marriage-page"><SiteHeader /><div className="marriage-shell"><h1 className="marriage-form-title">Marriage Compatibility</h1>
-    <form className="marriage-form" onSubmit={submit}><div className="marriage-people-grid"><PersonFields kind="groom" person={groom} onChange={setGroom} /><PersonFields kind="bride" person={bride} onChange={setBride} /></div>{error && <p className="marriage-form-error" role="alert">{error}</p>}<button className="marriage-submit" type="submit" disabled={busy}>{busy ? "Calculating match…" : "View Match"}<span>→</span></button><p className="marriage-disclaimer">Compatibility results are traditional astrological guidance and should not be the only basis for a relationship decision.</p></form>
+    <form className="marriage-form" onSubmit={submit}><div className="marriage-people-grid"><PersonFields kind="groom" person={groom} onChange={setGroom} /><PersonFields kind="bride" person={bride} onChange={setBride} /></div>{error && <p className="marriage-form-error" role="alert">{error}</p>}<button className="marriage-submit" type="submit" disabled={busy} onPointerEnter={prepareMatch} onFocus={prepareMatch}>{busy ? "Calculating match…" : "View Match"}<span>→</span></button><p className="marriage-disclaimer">Compatibility results are traditional astrological guidance and should not be the only basis for a relationship decision.</p></form>
   </div></main>;
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { searchBirthPlaces, type BirthPlaceSuggestion } from "./celebrity-charts/birth-chart-calculator";
+import { preloadBirthChartEngine, searchBirthPlaces, type BirthPlaceSuggestion } from "./celebrity-charts/birth-chart-calculator";
 
 type Profile = { name: string; gender: string; date: string; time: string; place: string };
 
@@ -41,6 +41,11 @@ export default function HomeBirthForm() {
     try { setSuggestions(await searchBirthPlaces(value)); } catch { setSuggestions([]); setError("Could not load location suggestions. Please try again."); }
   }
 
+  function prepareChart() {
+    router.prefetch("/birth-chart?generate=1");
+    void preloadBirthChartEngine().catch(() => {});
+  }
+
   function submit(event: FormEvent) {
     event.preventDefault();
     if (!coordinates) { setError("Select your birthplace from the location suggestions."); return; }
@@ -60,7 +65,7 @@ export default function HomeBirthForm() {
       <label className="field-label">Time<input type="time" required value={profile.time} onChange={(event) => setProfile({ ...profile, time: event.target.value })} /></label>
       <label className="field-label place-field">Birth Place<input required value={profile.place} onChange={(event) => void searchPlace(event.target.value)} placeholder="Search and select a place" autoComplete="off" />{suggestions.length > 0 && <div className="suggestions">{suggestions.map((place) => <button type="button" key={place.name} onClick={() => { setProfile({ ...profile, place: place.name }); setCoordinates({ latitude: place.latitude, longitude: place.longitude }); setSuggestions([]); setError(""); }}>{place.name}</button>)}</div>}</label>
       {error && <p role="alert" style={{ margin: 0, color: "#b70003", fontSize: 13 }}>{error}</p>}
-      <button className="submit-button" type="submit" disabled={busy}>{busy ? "Opening your chart…" : "View Birth Chart"}</button>
+      <button className="submit-button" type="submit" disabled={busy} onPointerEnter={prepareChart} onFocus={prepareChart}>{busy ? "Opening your chart…" : "View Birth Chart"}</button>
     </form>
   </section>;
 }

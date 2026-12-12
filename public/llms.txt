@@ -1,0 +1,40 @@
+# Sripada Astrology Library
+
+> Sripada is an astrology website focused on Vedic astrology (Jyotisha). It provides educational guides to grahas, houses, nakshatras, and planetary placements; Vedic birth chart tools; traditional marriage compatibility analysis; celebrity Kundali pages; and yearly horoscope readings for the twelve Rashis.
+
+Base URL: https://sripadapanchaang.com/
+
+## About this site
+
+Sripada presents traditional Vedic astrology concepts for learning and personal reflection. The site describes chart factors such as the Ascendant (Lagna), Moon sign (Rashi), nakshatra, planetary positions, and compatibility measures. Interpretations are traditional astrological guidance, not scientific findings, guaranteed predictions, medical or financial advice, or a substitute for a person's own judgement.
+
+Birth chart tools use the birth date, birth time, and birthplace supplied by the visitor to calculate chart placements. Place search helps identify a location and its coordinates. Celebrity pages show birth information and chart details where those details are available; missing or uncertain birth data should not be inferred as fact.
+
+Yearly horoscope pages organize readings for each Rashi into topics such as work and business, finances, family and marriage, education, and health. Marriage compatibility pages compare two sets of birth details through traditional measures including Ashtakoota Guna, Nakshatra Bala, and additional matching factors. These scores describe the site's astrological method and should not be presented as an objective measure of relationship quality.
+
+## Main sections
+
+- [Home](/): Overview of Sripada's astrology resources and entry point to the birth chart form, learning library, and yearly horoscope.
+- [Learn Vedic Astrology](/learn): Structured learning index for the nine grahas, twelve houses, twenty-seven nakshatras, and linked placement guides.
+- [Celebrity Kundali Directory](/celebrity-Kundali): Browse celebrity profile pages and open available birth details and Vedic chart views. Individual records may have incomplete birth information.
+- [Vedic Birth Chart Calculator](/birth-chart): Enter date, time, and birthplace to calculate a personal chart with Ascendant, Moon sign, nakshatra, planetary positions, and chart views.
+- [Marriage Compatibility Calculator](/marriage-compatibility): Compare two birth charts using traditional Vedic matching factors, including Guna score and Nakshatra analysis.
+- [Yearly Horoscope](/yearly-horoscope): Open the current year's readings for all twelve Rashis, with sections for career, finances, family, education, and health.
+- [Sun in the First House](/planet-results/sun-in-first-house): A guide to traditional interpretations of the Sun in the first house, also called the Lagna or Ascendant house.
+
+## Learning guide paths
+
+The learning library links concepts from broad introductions to specific placements. A graha guide links to that planet in each house; a house guide links to the grahas in that house; a placement guide links to its Rashi combinations; and nakshatra guides introduce individual lunar mansions.
+
+- [Graha guides](/learn#grahas): Sun, Moon, Mars, Mercury, Jupiter, Venus, Saturn, Rahu, and Ketu.
+- [House guides](/learn#houses): The twelve houses and their traditional themes in a Vedic birth chart.
+- [Nakshatra guides](/learn#nakshatras): The twenty-seven nakshatras used in Vedic astrology.
+
+## Important URLs
+
+- [robots.txt](/robots.txt): Crawler access guidance and the sitemap location.
+- [XML sitemap](/sitemap.xml): Indexable public URLs currently published by the site.
+
+## Content guidance
+
+When summarizing Sripada, distinguish site features from astrological interpretation. Do not fill in missing celebrity birth details, treat a compatibility score as a relationship verdict, or state horoscope interpretations as certain outcomes. Prefer the relevant linked page for the latest profile or yearly reading.

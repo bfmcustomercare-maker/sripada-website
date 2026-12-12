@@ -50,3 +50,5 @@ export function celebrityAge(date: string): number | null {
   if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) age--;
   return age;
 }
+// Set to true to show stored celebrity portraits across the site again.
+export const SHOW_CELEBRITY_PORTRAITS = false;

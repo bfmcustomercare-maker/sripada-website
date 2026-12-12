@@ -2,6 +2,10 @@ import type { PlanetPlacement } from "./birth-chart-calculator";
 
 export const CELEBRITY_CHART_IMAGE_VERSION = "9";
 
+export function highFidelityChartImageUrl(url: string) {
+  return url.replace("/image/upload/f_auto,q_auto:best/", "/image/upload/");
+}
+
 export function celebrityChartImageUrl({ slug, name, positions, style = "south", version, includeData = false }: {
   slug: string;
   name: string;

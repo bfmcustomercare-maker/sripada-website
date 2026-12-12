@@ -1,30 +1,40 @@
-import { doc, setDoc } from "firebase/firestore";
-import { db } from "../../lib/firebase";
-
 export type CelebrityMediaKind = "portrait" | "kundali-south" | "kundali-north";
 
-export function celebrityMediaDocumentId(slug: string, kind: CelebrityMediaKind) {
-  return `${slug}--${kind}`;
-}
-
-function bytesToBase64(bytes: Uint8Array) {
-  let binary = "";
-  const chunkSize = 0x8000;
-  for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-    binary += String.fromCharCode(...bytes.subarray(offset, offset + chunkSize));
-  }
-  return btoa(binary);
-}
+type CloudinaryUploadResponse = {
+  secure_url?: string;
+  public_id?: string;
+  version?: number;
+  error?: { message?: string };
+};
 
 export async function saveCelebrityMedia(slug: string, kind: CelebrityMediaKind, blob: Blob) {
-  const imageBase64 = bytesToBase64(new Uint8Array(await blob.arrayBuffer()));
-  // Leave room under Firestore's 1 MiB document limit for field names and metadata.
-  if (imageBase64.length > 900_000) {
-    throw new Error("This image is too large for Firestore. Use a smaller image and try again.");
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
+  const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET?.trim() || "kundali_admin_upload";
+  if (!cloudName) {
+    throw new Error("Cloudinary is not configured. Set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME to your Cloudinary cloud name.");
   }
-  await setDoc(doc(db, "celebrityMedia", celebrityMediaDocumentId(slug, kind)), {
-    imageBase64,
-    contentType: blob.type,
-    updatedAt: Date.now(),
+
+  const extension = blob.type === "image/svg+xml" ? "svg" : blob.type === "image/png" ? "png" : "jpg";
+  const formData = new FormData();
+  formData.set("file", blob, `${slug}-${kind}.${extension}`);
+  formData.set("upload_preset", uploadPreset);
+  formData.set("public_id", `sripada-celebrities/${slug}/${kind}-${Date.now()}`);
+
+  const response = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(cloudName)}/image/upload`, {
+    method: "POST",
+    body: formData,
   });
+  let result: CloudinaryUploadResponse;
+  try {
+    result = await response.json() as CloudinaryUploadResponse;
+  } catch {
+    throw new Error("Cloudinary returned an unreadable response while uploading the image.");
+  }
+  if (!response.ok || !result.secure_url || !result.public_id || !result.version) {
+    throw new Error(result.error?.message || `Cloudinary image upload failed (${response.status}).`);
+  }
+  // Preserve charts as vector SVG to keep fine lines and labels crisp.
+  // Portraits use Cloudinary's browser-aware format and quality optimization.
+  if (kind !== "portrait") return result.secure_url;
+  return `https://res.cloudinary.com/${encodeURIComponent(cloudName)}/image/upload/f_auto,q_auto/v${result.version}/${result.public_id}`;
 }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import SiteHeader from "../site-header";
-import { celebrities } from "./celebrity-data";
+import { celebrities, SHOW_CELEBRITY_PORTRAITS } from "./celebrity-data";
 import { celebrityRepository } from "./celebrity-repository";
 import { celebrityDetailUrl } from "./celebrity-detail-url";
 
@@ -45,7 +45,7 @@ export default function CelebrityChartsPage() {
         {alphabet.map((letter) => <button key={letter} disabled={!letters.has(letter)} className={activeLetter === letter ? "active" : ""} onClick={() => setActiveLetter(letter)}>{letter}</button>)}
       </nav>
       <div className="celebrity-list-heading"><div><span>THE DIRECTORY</span><h2>{activeLetter === "All" ? "Browse A to Z" : `Names beginning with ${activeLetter}`}</h2></div><p>{filtered.length} {filtered.length === 1 ? "profile" : "profiles"}</p></div>
-      {filtered.length ? <div className="celebrity-name-groups">{Object.entries(grouped).map(([letter, people]) => <section className="celebrity-letter-group" key={letter}><h3>{letter}</h3><div className="celebrity-name-list">{people.map((person) => <Link href={celebrityDetailUrl(person.slug)} className="celebrity-name-link" key={person.slug}><span className="celebrity-name-avatar">{person.image ? <Image src={person.image} alt="" fill sizes="36px" unoptimized /> : person.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</span><span>{person.name}</span></Link>)}</div></section>)}</div> : <div className="celebrity-empty"><b>No celebrities found</b><p>Try another name or choose a different letter.</p></div>}
+      {filtered.length ? <div className="celebrity-name-groups">{Object.entries(grouped).map(([letter, people]) => <section className="celebrity-letter-group" key={letter}><h3>{letter}</h3><div className="celebrity-name-list">{people.map((person) => <Link href={celebrityDetailUrl(person.slug)} className="celebrity-name-link" key={person.slug}>{SHOW_CELEBRITY_PORTRAITS && <span className="celebrity-name-avatar">{person.image ? <Image src={person.image} alt="" fill sizes="36px" unoptimized /> : person.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</span>}<span>{person.name}</span></Link>)}</div></section>)}</div> : <div className="celebrity-empty"><b>No celebrities found</b><p>Try another name or choose a different letter.</p></div>}
     </section>
   </main>;
 }

@@ -164,7 +164,7 @@ export default function CelebrityKundali({ name, slug, positions = [], chartImag
     <aside className={`celebrity-app-banner ${slug === "birth-chart" ? "birth-chart-app-banner" : ""} ${bannerAction === "birth-chart" ? "birth-kundali-banner" : ""}`}>
       <p><span>{bannerAction === "birth-chart" ? "Generate your birth kundali for free !" : "Download the Sripada app for your detailed Kundali analysis."}</span></p>
       {bannerAction === "birth-chart"
-        ? <a href="/#home-birth-form">Create Birth Chart <span aria-hidden="true">↗</span></a>
+        ? <Link href="/#home-birth-form">Create Birth Chart <span aria-hidden="true">↗</span></Link>
         : <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>}
     </aside>
     {bannerAction === "birth-chart" && <nav className="celebrity-profile-suggestions" aria-label="More celebrity birth charts">

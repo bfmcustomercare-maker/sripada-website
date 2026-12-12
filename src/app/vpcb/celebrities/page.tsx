@@ -113,7 +113,7 @@ export default function CelebrityAdminPage() {
     }
     const name = profileData.name.trim();
     if (!name) return;
-    let slug = selectedSlug ?? slugify(name);
+    const slug = selectedSlug ?? slugify(name);
     if (!slug) { setNotice("Enter a name using letters or numbers."); return; }
     if (!selectedSlug && profiles.some((profile) => profile.slug === slug)) {
       setNotice("A profile with this name already exists.");

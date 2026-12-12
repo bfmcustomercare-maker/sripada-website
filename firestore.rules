@@ -1,0 +1,32 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Celebrity profiles are displayed on public pages. Only signed-in users
+    // with the configured admin email can create, edit, or delete them.
+    match /celebrities/{celebrityId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == 'saibalajimalisetty@gmail.com';
+    }
+
+    // Publicly served, compressed portrait and chart image payloads.
+    match /celebrityMedia/{mediaId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == 'saibalajimalisetty@gmail.com';
+    }
+
+    // Yearly Rashi horoscopes are public to read and editable by the admin.
+    match /yearlyHoroscope/{horoscopeId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == 'saibalajimalisetty@gmail.com';
+    }
+
+    // Keep all other collections closed until they have explicit rules.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

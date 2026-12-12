@@ -1,0 +1,61 @@
+.planet-strip {
+  justify-content: center !important;
+  gap: 0 !important;
+  border-bottom: 0 !important;
+  background: #fbf9f5 !important;
+}
+
+.planet-marquee {
+  flex: 0 0 348px !important;
+  width: 348px !important;
+  max-width: calc(100vw - 32px) !important;
+  overflow: hidden !important;
+  position: relative;
+  mask-image: none !important;
+}
+
+.planet-marquee::before,
+.planet-marquee::after {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  width: 42px;
+  content: "";
+  pointer-events: none;
+}
+
+.planet-marquee::before {
+  left: 0;
+  background: linear-gradient(90deg, #fbf9f5, transparent);
+}
+
+.planet-marquee::after {
+  right: 0;
+  background: linear-gradient(270deg, #fbf9f5, transparent);
+}
+
+.planet-items {
+  gap: 16px !important;
+}
+
+.planet-item {
+  flex: 0 0 100px !important;
+  width: 100px !important;
+}
+
+@media (max-width: 720px) {
+  .planet-marquee {
+    flex-basis: 300px !important;
+    width: 300px !important;
+  }
+
+  .planet-items {
+    gap: 12px !important;
+  }
+
+  .planet-item {
+    flex-basis: 88px !important;
+    width: 88px !important;
+  }
+}

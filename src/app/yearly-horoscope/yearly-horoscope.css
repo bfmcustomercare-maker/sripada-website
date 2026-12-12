@@ -1,0 +1,44 @@
+.yearly-page { min-height: 100vh; background: #fffbf8; color: #4e342e; }
+.yearly-shell { width: min(100%, 980px); margin: 0 auto; padding: 24px 20px 36px; }
+.yearly-year { margin: 0 0 24px; color: #4e342e; font-size: clamp(25px, 4vw, 32px); font-weight: 800; line-height: 1.25; text-align: center; }
+.yearly-intro { max-width: 100%; margin: 10px auto 16px; color: #5f5149; font-size: 12px; line-height: 1.5; text-align: center; white-space: nowrap; }
+.yearly-all-signs { display: inline-block; margin-bottom: 8px; color: #b70003; font-size: 13px; font-weight: 700; text-decoration: none; }
+.yearly-all-signs:hover { color: #8d0000; }
+.yearly-sign-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px 3px; }
+.yearly-sign { display: flex; min-width: 0; height: 82px; flex-direction: column; align-items: center; justify-content: center; padding: 2px 1px; border: 1.5px solid transparent; border-radius: 14px; background: transparent; color: inherit; cursor: pointer; text-decoration: none; transition: background .15s, border-color .15s, box-shadow .15s; }
+.yearly-sign:hover { background: #fff8e1; }
+.yearly-sign.selected { border-color: #f9a825; background: #fff8e1; box-shadow: 0 3px 9px #f9a8253d; }
+.yearly-sign img { display: block; width: min(100%, 58px); height: min(100%, 58px); object-fit: contain; }
+.yearly-sign span { display: -webkit-box; max-width: 100%; overflow: hidden; color: #4e342e; font-size: 9px; font-weight: 600; line-height: 1.05; text-align: center; text-overflow: ellipsis; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.yearly-sign.selected span { color: #b45309; font-weight: 800; }
+.yearly-reading { margin-top: 12px; }
+.yearly-reading > h2 { margin: 0 0 14px; color: #c62828; font-size: 22px; font-weight: 800; text-align: center; }
+.yearly-metrics { display: flex; gap: 6px; }
+.yearly-metric { display: flex; min-width: 0; min-height: 76px; flex: 1 1 0; flex-direction: column; align-items: center; justify-content: center; padding: 8px 4px; border: 1px solid color-mix(in srgb, var(--metric-accent) 12%, transparent); border-radius: 16px; background: #fff; box-shadow: 0 3px 12px color-mix(in srgb, var(--metric-accent) 6%, transparent); }
+.yearly-metric span { max-width: 100%; overflow: hidden; color: var(--metric-accent); font-size: clamp(8px, 1.35vw, 14px); font-weight: 700; text-overflow: clip; white-space: nowrap; }
+.yearly-metric strong { margin-top: 5px; color: #4e342e; font-size: 24px; font-weight: 800; }
+.yearly-description-card { margin-top: 16px; padding: 16px 16px 18px; border-radius: 12px; background: #fff; box-shadow: 0 2px 8px #0000000d; }
+.yearly-description-card h3 { margin: 0; color: #4e342e; font-size: 15px; font-weight: 700; text-align: center; }
+.yearly-divider { height: 1px; margin: 12px 0; background: #d7cbc2; }
+.yearly-description-text { color: #4e342e; font-size: 14px; line-height: 1.7; overflow-wrap: anywhere; }
+.yearly-description-text p { margin: 0; white-space: pre-wrap; }
+.yearly-description-text strong { color: #c62828; font-weight: 800; }
+.yearly-app-banner { align-items: center; flex-direction: column; }
+.yearly-page .yearly-app-banner p { width: 0; max-width: 100%; min-width: 0; flex: 0 1 auto; align-self: center; overflow: hidden; border-right: 2px solid #b70003; text-align: center; white-space: nowrap; animation: celebrity-app-type 7s steps(60, end) infinite, celebrity-app-caret .75s step-end infinite; }
+.yearly-app-banner a { align-self: center; }
+@media (max-width: 600px) {
+  .yearly-shell { padding: 20px 12px 28px; }
+  .yearly-year { margin-bottom: 20px; }
+  .yearly-sign { height: 82px; }
+  .yearly-sign img { width: min(100%, 44px); height: min(100%, 44px); }
+  .yearly-sign span { font-size: 8px; }
+  .yearly-reading > h2 { margin-bottom: 12px; }
+  .yearly-intro { white-space: normal; }
+  .yearly-page .yearly-app-banner p { font-size: clamp(8px, 2.8vw, 12px); }
+  .yearly-metrics { gap: 5px; }
+  .yearly-metric { min-height: 70px; border-radius: 13px; padding: 7px 2px; }
+  .yearly-metric span { font-size: clamp(7px, 2vw, 11px); }
+  .yearly-metric strong { font-size: 21px; }
+  .yearly-description-card { padding: 15px 13px 17px; }
+  .yearly-description-text { font-size: 13px; }
+}

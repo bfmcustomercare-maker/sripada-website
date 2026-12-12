@@ -1,0 +1,288 @@
+.celebrity-page { width: 100%; min-height: 100vh; overflow-x: clip; background: #fbf9f5; color: #352d27; }
+.celebrity-detail-page { background: #f5f5f5; }
+.celebrity-hero { max-width: 1120px; margin: 0 auto; padding: 56px 24px 34px; }
+.celebrity-eyebrow { color: #9d7b4b; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; }
+.celebrity-hero .celebrity-eyebrow { color: #b70003; font: 700 21px/1.2 Georgia, serif; letter-spacing: 0; }
+.celebrity-hero h1 { margin: 13px 0 10px; color: #382e27; font: 500 clamp(36px, 5vw, 54px)/1.12 Georgia, serif; letter-spacing: -1px; }
+.celebrity-hero h1 em { color: #f9a825; font-weight: 500; }
+.celebrity-hero > p { max-width: 620px; margin: 0; color: #756a60; font-size: 15px; line-height: 1.7; }
+.celebrity-search { display: flex; width: min(100%, 560px); min-height: 54px; align-items: center; gap: 12px; margin-top: 25px; padding: 0 15px; border: 1px solid #e8dfd3; border-radius: 8px; background: #fff; box-shadow: 0 4px 15px #50361708; }
+.celebrity-search > span { color: #9d8b79; font-size: 24px; line-height: 1; }
+.celebrity-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; color: #352d27; font-size: 15px; }
+.celebrity-search input::placeholder { color: #a69a8d; }
+.celebrity-search kbd { padding: 4px 6px; border: 1px solid #eee7dd; border-radius: 4px; color: #9a8e82; font: 10px Arial, sans-serif; }
+.celebrity-directory { max-width: 1120px; margin: 0 auto; padding: 4px 24px 62px; }
+.celebrity-alphabet { display: flex; width: calc(100% - 24px); flex-wrap: wrap; gap: 6px; margin-left: 24px; padding: 14px; border: 1px solid #eee5d8; border-radius: 8px; background: #fff; }
+.celebrity-alphabet button { min-width: 32px; height: 32px; border: 0; border-radius: 5px; background: transparent; color: #594a40; font-size: 11px; font-weight: 700; }
+.celebrity-alphabet button:not(:disabled):hover,
+.celebrity-alphabet button.active { background: #b70003; color: #fff; }
+.celebrity-alphabet button:disabled { color: #c7beb3; cursor: default; }
+.celebrity-alphabet button:first-child { width: auto; padding: 0 10px; }
+.celebrity-list-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin: 30px 0 15px; }
+.celebrity-list-heading > div > span { color: #9d7b4b; font-size: 9px; font-weight: 700; letter-spacing: 1.3px; }
+.celebrity-list-heading h2 { margin: 6px 0 0; color: #3c3028; font: 500 26px Georgia, serif; }
+.celebrity-list-heading > p { margin: 0 0 2px; color: #8a8076; font-size: 12px; }
+.celebrity-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.celebrity-card { display: flex; min-width: 0; min-height: 82px; align-items: center; gap: 12px; padding: 12px; border: 1px solid #eee5d8; border-radius: 8px; background: #fff; color: inherit; text-decoration: none; transition: border-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+.celebrity-card:hover { transform: translateY(-1px); border-color: #e2c48d; box-shadow: 0 5px 15px #5036170b; }
+.celebrity-avatar { position: relative; display: grid; width: 52px; height: 52px; flex: 0 0 52px; place-items: center; overflow: hidden; border-radius: 50%; background: #fff2d0; color: #a7792e; font: 600 17px Georgia, serif; }
+.celebrity-avatar img { object-fit: cover; }
+.celebrity-card-copy { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 5px; }
+.celebrity-card-copy b { overflow: hidden; color: #4e342e; font: 600 14px Georgia, serif; text-overflow: ellipsis; white-space: nowrap; }
+.celebrity-card-copy small { color: #8a8076; font-size: 11px; }
+.celebrity-card > i { color: #b70003; font-size: 17px; font-style: normal; }
+.celebrity-name-groups { display: grid; gap: 22px; }
+.celebrity-letter-group { margin-left: 24px; }
+.celebrity-letter-group h3 { margin: 0 0 6px; padding-bottom: 5px; border-bottom: 1px solid #e8dfd3; color: #594a40; font: 600 18px Georgia, serif; }
+.celebrity-name-list { display: grid; grid-template-columns: 1fr; padding-left: 24px; }
+.celebrity-name-link { display: flex; width: fit-content; align-items: center; gap: 9px; padding: 6px 2px; color: #b70003; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+.celebrity-name-avatar { position: relative; display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; overflow: hidden; border: 1px solid #eadbd0; border-radius: 50%; background: #fff2eb; color: #b70003; font: 600 11px Georgia, serif; text-decoration: none; }
+.celebrity-name-avatar img { object-fit: cover; }
+.celebrity-name-link:hover { color: #8e0004; }
+.celebrity-empty { padding: 50px 20px; border: 1px dashed #e4d9ca; border-radius: 8px; background: #fff; text-align: center; }
+.celebrity-empty b { color: #4e342e; font: 600 19px Georgia, serif; }
+.celebrity-empty p { color: #8a8076; font-size: 13px; }
+.celebrity-footer { max-width: 1120px; margin: 0 auto; padding: 0 24px 28px; }
+.celebrity-footer a,
+.celebrity-back-link { color: #b70003; font-size: 13px; font-weight: 700; text-decoration: none; }
+.celebrity-detail-wrap { width: 100%; max-width: 732px; min-width: 0; margin: 0 auto; padding: 16px; }
+.celebrity-breadcrumb { display: flex; align-items: center; gap: 9px; margin: 4px 0 20px; color: #a99a88; font-size: 12px; }
+.celebrity-breadcrumb a { color: #756a60; text-decoration: none; }
+.celebrity-breadcrumb a:hover { color: #a76e22; }
+.celebrity-breadcrumb b { color: #594a40; font-weight: 600; }
+.celebrity-profile-card { display: grid; min-width: 0; gap: 10px; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.celebrity-profile-identity { display: flex; min-width: 0; align-items: center; justify-content: center; gap: 12px; }
+.celebrity-portrait { position: relative; width: 88px; height: 88px; flex: 0 0 88px; overflow: hidden; border-radius: 50%; background: linear-gradient(145deg, #fff4d9, #f6e9da 55%, #ead9c7); }
+.celebrity-portrait img { object-fit: cover; }
+.celebrity-portrait-placeholder { display: grid; width: 100%; height: 100%; place-items: center; color: #a7792e; }
+.celebrity-portrait-placeholder > span { display: grid; place-items: center; color: inherit; font: 500 24px Georgia, serif; }
+.celebrity-profile-info { min-width: 0; align-self: center; }
+.celebrity-profile-info h1 { margin: 10px 0 5px; color: #382e27; font: 500 clamp(28px, 4vw, 42px)/1.16 Georgia, serif; }
+.celebrity-profile-info > p { margin: 0 0 23px; color: #8a8076; font-size: 14px; }
+.celebrity-profile-identity .celebrity-profile-info h1 { margin: 0; color: #000; font: 800 24px/1.2 Arial, sans-serif; }
+.celebrity-birth-hero { display: flex; width: min(100%, 560px); min-width: 0; flex-direction: column; align-items: center; gap: 5px; justify-self: center; padding: 10px; border-radius: 24px; background: rgba(247, 208, 108, .29); box-shadow: 0 4px 16px rgba(212, 160, 23, .18); text-align: center; }
+.celebrity-birth-hero h2 { margin: 2px 0 0; color: #000; font-size: 15px; font-weight: 700; }
+.celebrity-birth-hero .celebrity-profile-identity { flex-direction: column; gap: 6px; margin-bottom: 2px; }
+.celebrity-portrait { width: 54px; height: 54px; flex-basis: 54px; }
+.celebrity-birth-datetime { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 6px 16px; border-radius: 20px; background: rgba(255, 255, 255, .15); color: #000; font-size: 14px; font-weight: 500; }
+.celebrity-birth-place { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px; margin: 0; color: #000; font-size: 13px; }
+.celebrity-birth-place > span:first-child { color: #ffaa00; }
+.celebrity-birth-separator { margin: 0 4px; }
+.celebrity-detail-tabs { display: flex; width: min(100%, 700px); height: 46px; min-width: 0; gap: 0; margin: 0 auto; padding: 5px 6px; overflow-x: auto; border-radius: 14px; background: #fff; scrollbar-width: thin; }
+.celebrity-detail-tabs button { flex: 0 0 auto; min-height: 34px; margin: 0 3px; padding: 0 14px; border: 1.2px solid #f9a825; border-radius: 16px; background: #fff; color: #4e342e; font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+.celebrity-detail-tabs button:hover { background: rgba(247, 208, 108, .18); }
+.celebrity-detail-tabs button.active { background: rgba(247, 208, 108, .29); color: #4e342e; }
+.celebrity-tab-panel { width: 100%; min-width: 0; }
+.celebrity-chart-summary { display: grid; width: min(100%, 700px); grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 auto 10px; }
+.celebrity-chart-summary > div { display: flex; min-width: 0; flex-direction: column; align-items: center; gap: 2px; padding: 6px 8px; border: 1px solid rgba(249, 168, 37, .2); border-radius: 14px; background: #fff; box-shadow: 0 2px 8px rgba(249, 168, 37, .06); text-align: center; }
+.celebrity-chart-summary span { color: #8d6e63; font-size: 12px; font-weight: 600; }
+.celebrity-chart-summary b { overflow: hidden; max-width: 100%; color: #4e342e; font-size: 15px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+.celebrity-analysis-placeholder { width: min(100%, 700px); margin: 0 auto; padding: 35px 20px; border: 1px solid #eee5d8; border-radius: 10px; background: #fff; text-align: center; }
+.celebrity-analysis-placeholder h2 { margin: 0 0 8px; color: #4e342e; font: 500 21px Georgia, serif; }
+.celebrity-analysis-placeholder p { margin: 0; color: #8a8076; font-size: 13px; line-height: 1.6; }
+.celebrity-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0; }
+.celebrity-facts > div { min-width: 0; padding: 9px 10px; border: 1px solid #f0e9df; border-radius: 7px; }
+.celebrity-facts dt { margin-bottom: 3px; color: #938578; font-size: 10px; }
+.celebrity-facts dd { overflow-wrap: anywhere; margin: 0; color: #352d27; font-size: 12px; font-weight: 600; }
+.celebrity-kundali-card { margin-top: 4px; padding-top: 20px; border-top: 1px solid #eee5d8; }
+.celebrity-kundali-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
+.celebrity-kundali-heading h2 { margin: 7px 0 4px; color: #3c3028; font: 500 25px Georgia, serif; }
+.celebrity-kundali-heading p { margin: 0; color: #8a8076; font-size: 12px; }
+.chart-status { padding: 7px 10px; border-radius: 20px; background: #fff5e4; color: #91631f; font-size: 10px; font-weight: 700; }
+.celebrity-kundali-grid { position: relative; display: grid; width: 100%; max-width: 480px; min-width: 0; aspect-ratio: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0 auto; border: 2px solid #4e342e; background: #fff; }
+.celebrity-kundali-cell { position: relative; display: flex; align-items: center; justify-content: center; padding: 14px 4px 4px; border: 1px solid #4e342e; color: #d32f2f; font-size: 12px; font-weight: 700; text-align: center; }
+.celebrity-kundali-cell > span { position: absolute; top: 1px; right: 2px; color: #8d6e63; font-size: 10px; font-weight: 600; }
+.celebrity-kundali-cell small { position: absolute; top: 1px; left: 3px; color: #8d6e63; font-size: 9px; font-weight: 700; }
+.celebrity-kundali-center { position: absolute; top: 25%; left: 25%; display: flex; width: 50%; height: 50%; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px; border: 1px solid #4e342e; background: #fff; text-align: center; }
+.celebrity-kundali-center > b { color: #f9a825; font: 700 16px Arial, sans-serif; }
+.celebrity-kundali-center > small { color: #8d6e63; font-size: 12px; line-height: 1.5; }
+.celebrity-chart-note { max-width: 560px; margin: 15px auto 0; color: #8a8076; font-size: 12px; line-height: 1.7; text-align: center; }
+.celebrity-chart-pair { display: grid; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+.celebrity-chart-figure { min-width: 0; margin: 0; }
+.celebrity-chart-figure figcaption { margin-bottom: 6px; color: #594a40; font-size: 12px; font-weight: 700; text-align: center; }
+.celebrity-generated-chart { display: block; width: 100%; height: auto; margin: 0 auto; }
+.kundali-house-label { fill: #594a40; font-size: 11px; font-weight: 700; }
+.kundali-sign-label { fill: #594a40; font-size: 11px; font-weight: 600; }
+.kundali-center-name { fill: #4e342e; font-size: 14px; font-weight: 700; text-anchor: middle; }
+.celebrity-app-banner { display: flex; width: 100%; max-width: none; min-width: 0; align-items: center; justify-content: space-between; gap: 14px; margin: 16px auto 0; padding: 14px 16px; border: 1px solid #b7000326; border-radius: 12px; background: #fff; box-shadow: 0 4px 14px #50361708; }
+.celebrity-app-banner p { width: auto; max-width: 100%; min-width: 0; flex: 1 1 auto; margin: 0; overflow: visible; border: 0; color: #352d27; font-size: 13px; font-weight: 600; line-height: 1.5; white-space: nowrap; }
+.celebrity-app-banner p > span { display: inline-block; width: 0; max-width: 100%; overflow: hidden; border-right: 2px solid #b70003; white-space: nowrap; animation: celebrity-app-type 7s steps(60, end) infinite, celebrity-app-caret .75s step-end infinite; }
+.celebrity-app-banner:not(.birth-kundali-banner) p { align-self: center; text-align: center; }
+.celebrity-app-banner a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 7px; background: var(--red, #b70003); color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; animation: celebrity-app-bounce 1.6s ease-in-out infinite; }
+.celebrity-app-banner a span { color: #ffd277; font-size: 15px; }
+.celebrity-app-banner.birth-kundali-banner p { align-self: center; text-align: center; }
+.celebrity-app-banner.birth-kundali-banner p > span { animation: celebrity-app-type 7s steps(38, end) infinite, celebrity-app-caret .75s step-end infinite; }
+.celebrity-profile-suggestions { margin: 14px 0 18px; }
+.celebrity-profile-suggestions h2 { margin: 0 0 8px; color: #4e342e; font-size: 13px; font-weight: 700; }
+.celebrity-profile-suggestions>div { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
+.celebrity-profile-suggestions a { display: flex; min-width: 0; align-items: center; gap: 8px; padding: 7px 9px; border: 1px solid #b7000326; border-radius: 8px; color: #b70003; font-size: 12px; font-weight: 700; text-decoration: none; }
+.celebrity-suggestion-photo { position: relative; display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; overflow: hidden; border-radius: 50%; background: #f7d06c4a; color: #b70003; font-size: 11px; font-weight: 800; }
+.celebrity-suggestion-photo img { object-fit: cover; }
+.celebrity-profile-suggestions a b { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.celebrity-profile-suggestions a i { flex: 0 0 auto; color: #b70003; font-size: 12px; font-style: normal; }
+@keyframes celebrity-app-type { 0%, 4% { width: 0; } 55%, 78% { width: 100%; } 96%, 100% { width: 0; } }
+@keyframes celebrity-app-caret { 50% { border-color: transparent; } }
+@keyframes celebrity-app-bounce { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-5px); } 35% { transform: translateY(0); } 42% { transform: translateY(-2px); } }
+.celebrity-south-chart { position: relative; display: grid; width: 100%; max-width: 480px; min-width: 0; aspect-ratio: 1; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); margin: 0 auto; border: 2px solid #4e342e; background: #fff; }
+.celebrity-south-cell { position: relative; display: flex; align-items: center; justify-content: center; padding: 14px 4px 4px; border: 1px solid #4e342e; text-align: center; }
+.celebrity-south-cell > small { position: absolute; top: 1px; left: 2px; color: #8d6e63; font-size: 9px; font-weight: 700; }
+.celebrity-south-cell > span { position: absolute; top: 1px; right: 2px; color: #8d6e63; font-size: 10px; font-weight: 600; }
+.celebrity-south-center { position: absolute; top: 25%; left: 25%; display: flex; width: 50%; height: 50%; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 1px solid #4e342e; background: #fff; text-align: center; }
+.celebrity-south-center > b { color: #f9a825; font-size: 16px; font-weight: 700; }
+.celebrity-south-center > small { color: #8d6e63; font-size: 12px; }
+.celebrity-north-chart { position: relative; width: 100%; max-width: 420px; min-width: 0; aspect-ratio: 1; margin: 0 auto; background: #fff; }
+.celebrity-north-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.celebrity-north-lines rect,
+.celebrity-north-lines path { stroke: #4e342e; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.celebrity-north-house { position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: translate(-50%, -50%); color: #8d6e63; text-align: center; }
+.celebrity-north-house > small { color: #8d6e63; font-size: 10px; font-weight: 700; }
+.celebrity-north-house > span { margin-top: 3px; color: #8d6e63; font-size: 10px; }
+.celebrity-positions-card { margin-top: 18px; padding: 0; overflow: visible; border: 0; border-radius: 0; background: transparent; }
+.celebrity-positions-scroll { width: 100%; max-width: 100%; overflow: visible; }
+.celebrity-positions-card table { width: 100%; min-width: 0; table-layout: fixed; border-collapse: collapse; }
+.celebrity-positions-card th,
+.celebrity-positions-card td { padding: 8px 5px; border-right: 1px solid #eee; border-bottom: 1px solid #eee; color: #333; font-size: 10px; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+.celebrity-positions-card th:last-child,
+.celebrity-positions-card td:last-child { border-right: 0; }
+.celebrity-positions-card th { background: #f9a82514; font-weight: 700; }
+.celebrity-positions-card td:first-child { font-weight: 600; }
+.celebrity-ascendant-graha { color: #f9a825; }
+.celebrity-retrograde-graha { display: inline-flex; align-items: baseline; gap: 4px; color: #b70003; }
+.celebrity-retrograde-graha > span { color: #b70003; font-size: 13px; font-weight: 700; }
+.celebrity-positions-card > p { margin: 11px 0 0; color: #8d6e63; font-size: 11px; }
+.celebrity-back-link { display: inline-block; margin-top: 22px; }
+.result-tabs button.shake { animation: birth-tab-shake .48s ease-in-out; }
+.result-tabs button.locked-active { border-color: #b70003; background: #b7000314; color: #4e342e; }
+@keyframes birth-tab-shake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.birth-unlock-banner { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 12px 0; padding: 14px 16px; border: 1px solid #b7000330; border-radius: 12px; background: #fff; box-shadow: 0 4px 16px #5036170c; }
+.birth-unlock-banner > div { min-width: 0; flex: 1 1 auto; }
+.birth-unlock-banner b { color: #b70003; font-size: 14px; }
+.birth-unlock-banner p { margin: 4px 0 0; color: #594a40; font-size: 12px; line-height: 1.5; }
+.birth-unlock-banner p span { display: inline-block; width: 0; max-width: 100%; overflow: hidden; border-right: 2px solid #b70003; white-space: nowrap; animation: birth-chart-banner-type 7s steps(60, end) infinite, celebrity-app-caret .75s step-end infinite; }
+.birth-unlock-banner a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 7px; background: #b70003; color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.birth-unlock-banner a span { color: #ffd277; font-size: 15px; }
+.birth-unlocked-section { margin: 12px 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+.celebrity-dasha-section { margin: 20px 0 0; color: #4e342e; }
+.celebrity-dasha-section h2 { margin: 0 0 8px; color: #4e342e; font-size: 18px; font-weight: 700; }
+.celebrity-dasha-section > p { margin: 0 0 12px; color: #8d6e63; font-size: 12px; font-weight: 600; }
+.birth-unlocked-section h2 { margin: 0 0 8px; color: #4e342e; font: 700 16px Arial,Helvetica,sans-serif; }
+.birth-unlocked-section > p { margin: 0 0 12px; color: #8d6e63; font-size: 12px; font-weight: 600; line-height: 1.6; }
+.birth-section-table-wrap { width: 100%; overflow: hidden; }
+.birth-section-table { width: 100%; table-layout: fixed; border-collapse: collapse; }
+.birth-section-table th, .birth-section-table td { padding: 8px 7px; border: 1px solid #e5e5e5; color: #333; font-size: 12px; text-align: left; overflow-wrap: anywhere; }
+.birth-section-table th { background: #f9a82514; color: #4e342e; font-weight: 700; }
+.birth-section-table tr.current { background: #e8f5e9; font-weight: 700; }
+.birth-dasha-tile { margin: 0 0 10px; overflow: hidden; border: 1px solid #e0e0e0; border-radius: 14px; background: #fff; }
+.birth-dasha-tile.active { border: 1.8px solid #2e7d32; }
+.birth-dasha-tile.level-1 { margin: 0 14px 6px; border: 0; border-radius: 10px; background: #f9f5f1; }
+.birth-dasha-tile.level-1.active { border: 1.2px solid #2e7d3266; background: #e8f5e9; }
+.birth-dasha-tile.level-2 { margin: 0 12px 5px; border: 1px solid #eee; border-radius: 8px; background: #fff; }
+.birth-dasha-tile.level-2.active { border: 1.2px solid #2e7d3280; background: #e8f5e9; }
+.birth-dasha-heading { display: flex; width: 100%; align-items: flex-start; gap: 12px; padding: 12px 14px; border: 0; background: transparent; color: #4e342e; text-align: left; }
+.level-1 .birth-dasha-heading { gap: 10px; padding: 9px 12px; }
+.level-2 .birth-dasha-heading { gap: 8px; padding: 8px 10px; }
+.birth-dasha-badge { display: grid; width: 40px; height: 40px; flex: 0 0 40px; place-items: center; border-radius: 50%; background: #f0ebe3; color: #4e342e; font-size: 13px; font-weight: 800; }
+.birth-dasha-tile.active>.birth-dasha-heading .birth-dasha-badge { background: #2e7d32; color: #fff; }
+.birth-dasha-info,.birth-dasha-range { display: flex; min-width: 0; flex-direction: column; gap: 3px; }
+.birth-dasha-info { flex: 1; }
+.birth-dasha-range { align-items: flex-end; text-align: right; }
+.birth-dasha-info b,.birth-dasha-range b { color: #4e342e; font-size: 15px; font-weight: 700; }
+.birth-dasha-tile.active>.birth-dasha-heading b { color: #2e7d32; }
+.birth-dasha-info small,.birth-dasha-range small { color: #8d6e63; font-size: 12px; font-weight: 600; }
+.birth-dasha-info em { display: table; margin-top: 4px; padding: 1px 6px; border-radius: 6px; background: #2e7d321f; color: #2e7d32; font-size: 10px; font-style: normal; font-weight: 700; }
+.birth-dasha-active-bar { width: 3px; height: 44px; flex: 0 0 3px; border-radius: 2px; background: #2e7d32; }
+.birth-dasha-sub { padding: 10px 0 6px; border-top: 1px solid #2e7d324d; }
+.birth-dasha-sub>strong { display: block; padding: 0 14px 8px; color: #4e342e; font-size: 13px; }
+.level-1 .birth-dasha-sub { border-color: #e0e0e0; }
+.level-1 .birth-dasha-sub>strong { font-size: 12px; }
+.level-1 .birth-dasha-info b,.level-1 .birth-dasha-range b { font-size: 14px; }
+.level-2 .birth-dasha-info b,.level-2 .birth-dasha-range b { font-size: 12px; }
+.level-2 .birth-dasha-info small,.level-2 .birth-dasha-range small { font-size: 11px; }
+.birth-nakshatra-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 12px 0 16px; }
+.birth-nakshatra-summary>div { display:flex; min-width:0; flex-direction:column; align-items:center; gap:4px; padding:10px 6px; border:1px solid #f9a82533; border-radius:12px; background:#fff; text-align:center; }
+.birth-nakshatra-summary span { color:#8d6e63; font-size:12px; font-weight:600; }
+.birth-nakshatra-summary b { overflow:hidden; max-width:100%; color:#4e342e; font-size:14px; text-overflow:ellipsis; white-space:nowrap; }
+.birth-subheading { margin:18px 0 10px; color:#4e342e; font-size:14px; font-weight:700; }
+.birth-syllable-card { padding:12px; border:1px solid #f9a82533; border-radius:14px; background:#fff; }
+.birth-syllable-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px; }
+.birth-syllable-grid>div { display:flex; min-width:0; flex-direction:column; align-items:center; gap:4px; padding:8px 4px; border:1px solid #e0e0e0; border-radius:10px; background:#f5f5f5; }
+.birth-syllable-grid>div.selected { border:2px solid #f9a825; background:#f7d06c4a; }
+.birth-syllable-grid small { color:#8d6e63; font-size:11px; font-weight:600; }
+.birth-syllable-grid b { color:#4e342e; font-size:16px; font-weight:900; }
+.birth-syllable-grid em { color:#4e342e; font-size:10px; font-style:normal; font-weight:700; }
+.birth-syllable-card>p { margin:10px 0 0; color:#4e342e; font-size:12px; font-weight:600; }
+@media(max-width:520px) { .birth-dasha-heading { gap:8px; padding:10px; } .birth-dasha-info b,.birth-dasha-range b { font-size:12px; } .birth-dasha-range small,.birth-dasha-info small { font-size:10px; } .birth-dasha-badge { width:34px; height:34px; flex-basis:34px; } .birth-nakshatra-summary { gap:5px; } .birth-nakshatra-summary span { font-size:10px; } .birth-nakshatra-summary b { font-size:12px; } }
+@media(max-width:520px) { .celebrity-profile-suggestions>div { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media (max-width: 560px) { .birth-unlock-banner { align-items: stretch; flex-direction: column; } .birth-unlock-banner a { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .result-tabs button.shake { animation: none; } }
+@media (max-width: 600px) {
+  .celebrity-chart-pair { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 12px; }
+  .celebrity-chart-figure { width: min(100%, 340px); }
+  .celebrity-app-banner { align-items: stretch; flex-direction: column; gap: 10px; }
+  .celebrity-app-banner p { width: 100%; align-self: stretch; }
+  .celebrity-app-banner a { justify-content: center; }
+  .celebrity-hero { padding: 36px 17px 25px; }
+  .celebrity-directory { padding: 0 17px 45px; }
+  .celebrity-alphabet { gap: 3px; padding: 9px; }
+  .celebrity-alphabet button { min-width: 27px; height: 30px; font-size: 10px; }
+  .celebrity-list-heading h2 { font-size: 23px; }
+  .celebrity-footer { padding: 0 17px 24px; }
+  .celebrity-detail-wrap { padding: 17px 15px 42px; }
+  .celebrity-profile-card { gap: 10px; padding: 0; }
+  .celebrity-profile-identity { gap: 9px; }
+  .celebrity-profile-info h1 { overflow-wrap: anywhere; font-size: clamp(24px, 7vw, 32px); }
+  .celebrity-profile-info > p { margin-bottom: 0; font-size: 12px; }
+  .celebrity-portrait { width: 48px; height: 48px; flex-basis: 48px; }
+  .celebrity-kundali-heading { flex-direction: column; }
+  .celebrity-facts { grid-template-columns: repeat(auto-fit, minmax(min(100%, 125px), 1fr)); gap: 6px; }
+  .celebrity-birth-hero { padding: 10px; }
+  .celebrity-birth-datetime { gap: 6px 14px; font-size: 13px; }
+  .celebrity-birth-place { font-size: 12px; }
+  .celebrity-detail-tabs { width: 100%; }
+  .celebrity-detail-tabs button { padding: 0 14px; font-size: 12px; }
+  .celebrity-chart-summary > div { padding: 9px; }
+  .celebrity-chart-summary b { font-size: 12px; }
+  .celebrity-facts > div { padding: 8px; }
+  .celebrity-positions-scroll { overflow: visible; }
+  .celebrity-positions-card table { display: table; width: 100%; min-width: 0; table-layout: fixed; }
+  .celebrity-positions-card thead { display: table-header-group; }
+  .celebrity-positions-card tbody { display: table-row-group; }
+  .celebrity-positions-card tr { display: table-row; }
+  .celebrity-positions-card th,
+  .celebrity-positions-card td { display: table-cell; padding: 5px 2px; font-size: 7px; line-height: 1.25; white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+  .celebrity-positions-card td::before { content: none; }
+  .celebrity-search kbd { display: none; }
+}
+@media (max-width: 360px) {
+  .celebrity-detail-wrap { padding-right: 10px; padding-left: 10px; }
+  .celebrity-profile-card { padding: 0; }
+  .celebrity-portrait { width: 56px; height: 56px; flex-basis: 56px; }
+  .celebrity-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .celebrity-south-cell > span { font-size: 8px; }
+  .celebrity-south-center > b { font-size: 12px; }
+  .celebrity-south-center > small { font-size: 9px; }
+  .home-header { gap: 8px; padding-right: 10px; padding-left: 10px; }
+  .home-brand { min-width: 0; gap: 6px; font-size: 16px; }
+  .home-brand img { width: 32px; height: 32px; }
+  .header-chart-link { flex: 0 0 auto; gap: 7px; padding: 10px; font-size: 10px; }
+}
+
+.celebrity-app-banner.birth-chart-app-banner p { width: auto; max-width: 100%; min-width: 0; flex: 1 1 auto; overflow: visible; border: 0; animation: none; }
+.celebrity-app-banner.birth-chart-app-banner p span { display: inline-block; width: 0; max-width: 100%; overflow: hidden; border-right: 2px solid #b70003; white-space: nowrap; animation: birth-chart-banner-type 7s steps(60, end) infinite, celebrity-app-caret .75s step-end infinite; }
+@keyframes birth-chart-banner-type { 0%, 4% { width: 0; } 55%, 78% { width: 100%; } 96%, 100% { width: 0; } }
+@media (max-width: 600px) {
+  .celebrity-app-banner.birth-chart-app-banner p { width: 100%; align-self: center; font-size: clamp(9px, 2.8vw, 12px); text-align: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrity-app-banner.birth-chart-app-banner p { width: auto; border: 0; animation: none; }
+  .celebrity-app-banner.birth-chart-app-banner p span { width: 0; border-right: 2px solid #b70003; animation: birth-chart-banner-type 7s steps(60, end) infinite, celebrity-app-caret .75s step-end infinite; }
+}
+@media (max-width: 800px) {
+  .celebrity-profile-card .celebrity-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .celebrity-app-banner p { width: auto; border-right: 0; white-space: normal; animation: none; }
+  .celebrity-app-banner a { animation: none; }
+  .celebrity-app-banner p > span { width: 0; border-right: 2px solid #b70003; white-space: nowrap; animation: celebrity-app-type 7s steps(60, end) infinite, celebrity-app-caret .75s step-end infinite; }
+  .celebrity-app-banner.birth-kundali-banner p > span { animation: celebrity-app-type 7s steps(38, end) infinite, celebrity-app-caret .75s step-end infinite; }
+}

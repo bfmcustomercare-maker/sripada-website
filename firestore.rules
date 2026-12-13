@@ -24,6 +24,13 @@ service cloud.firestore {
         && request.auth.token.email == 'saibalajimalisetty@gmail.com';
     }
 
+    // Learn descriptions are shared publicly, and only the admin may edit them.
+    match /learnDescriptions/{descriptionId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == 'saibalajimalisetty@gmail.com';
+    }
+
     // Keep all other collections closed until they have explicit rules.
     match /{document=**} {
       allow read, write: if false;

@@ -102,6 +102,7 @@
 .celebrity-chart-figure figcaption { margin-bottom: 6px; color: #594a40; font-size: 12px; font-weight: 700; text-align: center; }
 .celebrity-generated-chart { display: block; width: 100%; height: auto; margin: 0 auto; }
 .celebrity-chart-image-link { display: block; cursor: zoom-in; }
+.external-arrow-icon { display: inline-block; width: 14px; height: 14px; flex: 0 0 auto; fill: none; stroke: #ffd277; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; vertical-align: middle; }
 .celebrity-chart-unavailable { display: grid; min-height: 240px; place-items: center; padding: 18px; border: 1px dashed #ded2c3; border-radius: 8px; background: #fff; color: #756a60; font-size: 13px; text-align: center; }
 .kundali-house-label { fill: #594a40; font-size: 11px; font-weight: 700; }
 .kundali-sign-label { fill: #594a40; font-size: 11px; font-weight: 600; }
@@ -111,7 +112,7 @@
 .celebrity-app-banner p > span { display: inline-block; width: 0; max-width: 100%; overflow: hidden; border-right: 2px solid #b70003; white-space: nowrap; animation: celebrity-app-type 7s steps(60, end) infinite, celebrity-app-caret .75s step-end infinite; }
 .celebrity-app-banner:not(.birth-kundali-banner) p { align-self: center; text-align: center; }
 .celebrity-app-banner a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 7px; background: var(--red, #b70003); color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; animation: celebrity-app-bounce 1.6s ease-in-out infinite; }
-.celebrity-app-banner a span { color: #ffd277; font-size: 15px; }
+.celebrity-app-banner a .external-arrow-icon { stroke: #ffd277; }
 .celebrity-app-banner.birth-kundali-banner p { align-self: center; text-align: center; }
 .celebrity-app-banner.birth-kundali-banner p > span { animation: celebrity-app-type 7s steps(38, end) infinite, celebrity-app-caret .75s step-end infinite; }
 .celebrity-profile-suggestions { margin: 14px 0 18px; }
@@ -121,7 +122,7 @@
 .celebrity-suggestion-photo { position: relative; display: grid; width: 36px; height: 36px; flex: 0 0 36px; place-items: center; overflow: hidden; border-radius: 50%; background: #f7d06c4a; color: #b70003; font-size: 11px; font-weight: 800; }
 .celebrity-suggestion-photo img { object-fit: cover; }
 .celebrity-profile-suggestions a b { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.celebrity-profile-suggestions a i { flex: 0 0 auto; color: #b70003; font-size: 12px; font-style: normal; }
+.celebrity-profile-suggestions a .external-arrow-icon { width: 12px; height: 12px; stroke: #b70003; }
 @keyframes celebrity-app-type { 0%, 4% { width: 0; } 55%, 78% { width: 100%; } 96%, 100% { width: 0; } }
 @keyframes celebrity-app-caret { 50% { border-color: transparent; } }
 @keyframes celebrity-app-bounce { 0%, 50%, 100% { transform: translateY(0); } 25% { transform: translateY(-5px); } 35% { transform: translateY(0); } 42% { transform: translateY(-2px); } }
@@ -162,7 +163,7 @@
 .birth-unlock-banner p { margin: 4px 0 0; color: #594a40; font-size: 12px; line-height: 1.5; }
 .birth-unlock-banner p span { display: inline-block; width: 0; max-width: 100%; overflow: hidden; border-right: 2px solid #b70003; white-space: nowrap; animation: birth-chart-banner-type 7s steps(60, end) infinite, celebrity-app-caret .75s step-end infinite; }
 .birth-unlock-banner a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 7px; background: #b70003; color: #fff; font-size: 11px; font-weight: 700; text-decoration: none; white-space: nowrap; }
-.birth-unlock-banner a span { color: #ffd277; font-size: 15px; }
+.birth-unlock-banner a .external-arrow-icon { margin-left: 5px; stroke: #ffd277; }
 .birth-unlocked-section { margin: 12px 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
 .celebrity-dasha-section { margin: 20px 0 0; color: #4e342e; }
 .celebrity-dasha-section h2 { margin: 0 0 8px; color: #4e342e; font-size: 18px; font-weight: 700; }

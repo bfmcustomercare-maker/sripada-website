@@ -6,7 +6,7 @@ import { getPublicYearlyHoroscope } from "../../../lib/firebase-server";
 import "../yearly-horoscope.css";
 
 type PageProps = { params: Promise<{ sign: string }>; searchParams: Promise<{ year?: string }> };
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 const findSign = (slug: string) => yearlySigns.find((sign) => yearlySlug(sign) === slug.toLowerCase());
 const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.sripada.online").replace(/\/$/, "");
 

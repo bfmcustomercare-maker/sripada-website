@@ -47,7 +47,7 @@ export function MatchResults({ result, onEdit }: { result: MatchResult; onEdit: 
     </div>
     <aside className="marriage-muhurta-banner">
       <div><span>PLAN YOUR WEDDING</span><b>Find marriage muhurtas in the Sripada app</b><small>Explore auspicious wedding dates and timings.</small></div>
-      <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <svg className="external-arrow-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M5 4h7v7" /></svg></a>
     </aside>
     <section className="marriage-flutter-card marriage-ashtakoota" onClick={scoreClick} style={{borderColor:`${result.color}cc`,boxShadow:`0 4px 16px ${result.color}1a`}}>
       <div className="marriage-ashtakoota-heading"><b>Ashtakoota Score</b><div className="marriage-score-ring" style={{ "--score-color": result.color, "--score-progress": `${(result.score / 36) * 100}%` } as CSSProperties}><div><strong>{result.score.toFixed(1)}</strong><span>/ 36</span></div></div></div>

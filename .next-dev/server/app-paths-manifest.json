@@ -1,7 +1,8 @@
 {
+  "/yearly-horoscope/page": "app/yearly-horoscope/page.js",
+  "/learn/[...slug]/page": "app/learn/[...slug]/page.js",
+  "/yearly-horoscope/[sign]/page": "app/yearly-horoscope/[sign]/page.js",
   "/page": "app/page.js",
-  "/vpcb/celebrities/page": "app/vpcb/celebrities/page.js",
-  "/celebrity-Kundali/page": "app/celebrity-Kundali/page.js",
-  "/vpcb/page": "app/vpcb/page.js",
-  "/celebrity-Kundali/[detail]/page": "app/celebrity-Kundali/[detail]/page.js"
+  "/learn/page": "app/learn/page.js",
+  "/vpcb/celebrities/page": "app/vpcb/celebrities/page.js"
 }

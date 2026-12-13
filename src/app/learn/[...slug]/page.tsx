@@ -8,11 +8,17 @@ import { grahas, houses, houseName, houseSlug, nakshatras, rashis } from "../lea
 
 type PageProps = { params: Promise<{ slug: string[] }> };
 
+export const dynamic = "force-dynamic";
+
 function LearnAppBanner() {
   return <aside className="learn-app-banner">
     <div><span>CONTINUE YOUR ASTROLOGY JOURNEY</span><b>Explore more with the Sripada app</b><small>Get detailed Panchangam, horoscope, and astrology features in one place.</small></div>
-    <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>
+    <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <ExternalArrow /></a>
   </aside>;
+}
+
+function ExternalArrow() {
+  return <svg className="external-arrow-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M5 4h7v7" /></svg>;
 }
 
 function getTopic(slug: string[]) {

@@ -97,7 +97,7 @@
 .learn-app-banner > div > small { color: #756a60; font-size: 11px; line-height: 1.5; }
 .learn-app-banner > a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 6px; background: #b70003; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; }
 .learn-app-banner > a:hover { background: #920003; }
-.learn-app-banner > a > span { color: #ffd277; font-size: 15px; }
+.learn-app-banner > a > .external-arrow-icon { stroke: #ffd277; }
 .learn-article-section { margin-top: 30px; }
 .learn-article-section .learn-section-heading { align-items: flex-end; }
 .learn-placeholder-note { display: flex; align-items: flex-start; gap: 11px; margin: 20px 0 25px; padding: 13px 15px; border-left: 2px solid #c99e57; background: #fff9ec; }

@@ -32,12 +32,16 @@ export default function LearnAdminPage() {
 
   useEffect(() => {
     let active = true;
-    learnDescriptionRepository.readAll().then((saved) => {
+    (async () => {
+      const migrated = await learnDescriptionRepository.migrateLocalDescriptionsIfEmpty();
+      const saved = await learnDescriptionRepository.readAll();
+      return { saved, migrated };
+    })().then(({ saved, migrated }) => {
       if (!active) return;
       setDescriptions(saved);
-      setNotice("Descriptions are saved in this browser.");
+      setNotice(migrated ? `Migrated ${migrated} local description(s) to shared Firestore storage.` : "Descriptions are shared through Firestore.");
     }).catch(() => {
-      setNotice("Could not read saved descriptions. You can import a backup JSON file.");
+      setNotice("Could not read Firestore descriptions. Check your connection and Firestore rules.");
     });
     return () => { active = false; };
   }, []);
@@ -97,7 +101,7 @@ export default function LearnAdminPage() {
       setDescriptions(imported);
       setNotice(`Imported ${Object.keys(imported).length} descriptions.`);
     } catch {
-      setNotice("Import failed. Use a JSON object with string or paragraph-array descriptions.");
+      setNotice("Import failed. Check the JSON format, Firestore permissions, and connection.");
     }
   }
 
@@ -126,6 +130,6 @@ export default function LearnAdminPage() {
       <label className="learn-admin-field">Description JSON<textarea className="learn-description-json-editor" spellCheck={false} value={draft} onChange={(event) => setDraft(event.target.value)} rows={12} placeholder={'[\n  "First paragraph text.",\n  "Second paragraph text."\n]'} /><small>Enter a JSON array with one string per paragraph. You can also use {`{"paragraphs": ["First paragraph", "Second paragraph"]}`}.</small></label>
       <div className="learn-admin-actions"><button type="button" onClick={saveDescription}>Save description</button><span>{notice}</span></div>
     </section>
-    <section className="learn-admin-tools"><div><h2>Saved descriptions</h2><p>{Object.keys(descriptions).length} descriptions saved in this browser.</p></div><div className="learn-admin-actions"><button type="button" className="secondary" onClick={exportDescriptions}>Export JSON</button><label className="learn-admin-import">Import JSON<input type="file" accept="application/json,.json" onChange={(event) => void importDescriptions(event.target.files?.[0])} /></label></div></section>
+    <section className="learn-admin-tools"><div><h2>Saved descriptions</h2><p>{Object.keys(descriptions).length} descriptions shared through Firestore.</p></div><div className="learn-admin-actions"><button type="button" className="secondary" onClick={exportDescriptions}>Export JSON</button><label className="learn-admin-import">Import JSON<input type="file" accept="application/json,.json" onChange={(event) => void importDescriptions(event.target.files?.[0])} /></label></div></section>
   </main>;
 }

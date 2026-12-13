@@ -38,7 +38,7 @@ export function YearlySignReading({ sign, year, intro }: { sign: EditableYearlyS
     <div className="yearly-metrics">{metricRows.map((metric) => <article className="yearly-metric" key={metric.key} style={{ "--metric-accent": metric.color } as CSSProperties}><span>{metric.label}</span><strong>{sign[metric.key]}</strong></article>)}</div>
     <aside className="celebrity-app-banner yearly-app-banner">
       <p>Download the Sripada app for your detailed Kundali analysis.</p>
-      <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <svg className="external-arrow-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M5 4h7v7" /></svg></a>
     </aside>
     <article className="yearly-description-card"><h3>Yearly overview</h3><div className="yearly-divider" /><div className="yearly-description-text">{readingSections.map(({ key, label }) => <p key={key}><strong>{label}:</strong> {sign[key]}</p>)}</div></article>
   </section>;

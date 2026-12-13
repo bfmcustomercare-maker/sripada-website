@@ -163,12 +163,12 @@ export default function CelebrityKundali({ name, slug, positions = [], chartImag
     <aside className={`celebrity-app-banner ${slug === "birth-chart" ? "birth-chart-app-banner" : ""} ${bannerAction === "birth-chart" ? "birth-kundali-banner" : ""}`}>
       <p><span>{bannerAction === "birth-chart" ? "Generate your birth kundali for free !" : "Download the Sripada app for your detailed Kundali analysis."}</span></p>
       {bannerAction === "birth-chart"
-        ? <Link href="/#home-birth-form">Create Birth Chart <span aria-hidden="true">↗</span></Link>
-        : <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>}
+        ? <Link href="/#home-birth-form">Create Birth Chart <ExternalArrow /></Link>
+        : <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <ExternalArrow /></a>}
     </aside>
     {bannerAction === "birth-chart" && <nav className="celebrity-profile-suggestions" aria-label="More celebrity birth charts">
       <h2>Explore other celebrity charts</h2>
-      <div>{suggestedCelebrities.map((person) => <Link key={person.slug} href={celebrityDetailUrl(person.slug)}>{SHOW_CELEBRITY_PORTRAITS && <span className="celebrity-suggestion-photo">{person.image ? <Image src={person.image} alt="" fill sizes="36px" unoptimized /> : <span>{person.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</span>}</span>}<b>{person.name}</b><i aria-hidden="true">↗</i></Link>)}</div>
+      <div>{suggestedCelebrities.map((person) => <Link key={person.slug} href={celebrityDetailUrl(person.slug)}>{SHOW_CELEBRITY_PORTRAITS && <span className="celebrity-suggestion-photo">{person.image ? <Image src={person.image} alt="" fill sizes="36px" unoptimized /> : <span>{person.name.split(/\s+/).map((part) => part[0]).slice(0, 2).join("")}</span>}</span>}<b>{person.name}</b><ExternalArrow /></Link>)}</div>
     </nav>}
     <section className="celebrity-positions-card" aria-label={`${name} planetary positions`}>
       <div className="celebrity-positions-scroll"><table><thead><tr>{positionColumns.map((column) => <th key={column}>{column}</th>)}</tr></thead>
@@ -183,4 +183,8 @@ export default function CelebrityKundali({ name, slug, positions = [], chartImag
     </section>
     {birthDate && byName.get("Moon") && <CelebrityVimshottari moonLongitude={byName.get("Moon")!.longitude} birthDate={birthDate} birthTime={birthTime ?? "00:00"} />}
   </>;
+}
+
+function ExternalArrow() {
+  return <svg className="external-arrow-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M5 4h7v7" /></svg>;
 }

@@ -1,5 +1,4 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
-import { unstable_cache } from "next/cache";
 import { collection, doc, getDoc, getDocs, getFirestore } from "firebase/firestore";
 import { firebaseConfig } from "./firebase-config";
 import { celebrities, normalizeCelebrityProfile, type Celebrity } from "../app/celebrity-charts/celebrity-data";
@@ -47,7 +46,25 @@ export async function getPublicCelebrityMedia(slug: string, kind: "portrait" | "
   }
 }
 
-const readCachedYearlyHoroscope = unstable_cache(async (): Promise<EditableYearlyData> => {
+export async function getPublicLearnDescription(key: string): Promise<string[] | null> {
+  try {
+    const snapshot = await getDoc(doc(db, "learnDescriptions", key));
+    if (!snapshot.exists()) return null;
+    const data = snapshot.data();
+    const value = data.paragraphs ?? data.description;
+    if (typeof value === "string") {
+      const paragraphs = value.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+      return paragraphs.length ? paragraphs : null;
+    }
+    if (!Array.isArray(value) || value.some((paragraph) => typeof paragraph !== "string")) return null;
+    const paragraphs = value.map((paragraph: string) => paragraph.trim()).filter(Boolean);
+    return paragraphs.length ? paragraphs : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getPublicYearlyHoroscope(): Promise<EditableYearlyData> {
   try {
     const snapshot = await getDoc(doc(db, "yearlyHoroscope", "current"));
     const data = snapshot.exists() ? snapshot.data() : null;
@@ -55,8 +72,4 @@ const readCachedYearlyHoroscope = unstable_cache(async (): Promise<EditableYearl
   } catch {
     return defaultYearlyData();
   }
-}, ["public-yearly-horoscope-v1"], { revalidate: 60 });
-
-export async function getPublicYearlyHoroscope(): Promise<EditableYearlyData> {
-  return readCachedYearlyHoroscope();
 }

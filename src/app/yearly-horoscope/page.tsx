@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { getPublicYearlyHoroscope } from "../../lib/firebase-server";
 import yearlyData from "./yearly-data.json";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: `Yearly Horoscope ${yearlyData.year} | Sripada`,

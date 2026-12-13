@@ -17,7 +17,7 @@ export default function LearnHome() {
     </section>
     <aside className="learn-app-banner">
       <div><span>CONTINUE YOUR ASTROLOGY JOURNEY</span><b>Explore more with the Sripada app</b><small>Get detailed Panchangam, horoscope, and astrology features in one place.</small></div>
-      <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>
+      <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <svg className="external-arrow-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M5 4h7v7" /></svg></a>
     </aside>
 
     <section className="learn-index-section" id="grahas">
@@ -34,7 +34,7 @@ export default function LearnHome() {
 
     <section className="learn-index-section" id="nakshatras">
       <div className="learn-section-heading"><div><h2>Explore nakshatras</h2></div><p>Open a dedicated guide for each of the twenty-seven nakshatras.</p></div>
-      <div className="learn-nakshatra-grid">{nakshatras.map((nakshatra, index) => <Link href={`/learn/nakshatras/${nakshatra.slug}`} key={nakshatra.slug}><span>{String(index + 1).padStart(2, "0")}</span>{nakshatra.name}<i>↗</i></Link>)}</div>
+      <div className="learn-nakshatra-grid">{nakshatras.map((nakshatra, index) => <Link href={`/learn/nakshatras/${nakshatra.slug}`} key={nakshatra.slug}><span>{String(index + 1).padStart(2, "0")}</span>{nakshatra.name}<svg className="external-arrow-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 12 12 4M5 4h7v7" /></svg></Link>)}</div>
     </section>
 
   </LearnShell>;

@@ -33,8 +33,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const celebrityPages = profiles.filter((person) => person.birthDate && (person.planetPositions?.length ?? 0) > 0).map((person) => {
     const page = `${siteUrl}${celebrityDetailUrl(person.slug)}`;
     const chart = (style: "south" | "north") => celebrityChartImageUrl({ slug: person.slug, name: person.name, positions: person.planetPositions ?? [], style });
-    const savedSouth = person.chartImages?.south ? highFidelityChartImageUrl(person.chartImages.south) : null;
-    const savedNorth = person.chartImages?.north ? highFidelityChartImageUrl(person.chartImages.north) : null;
+    const savedSouth = person.chartImageName === person.name && person.chartImages?.south ? highFidelityChartImageUrl(person.chartImages.south) : null;
+    const savedNorth = person.chartImageName === person.name && person.chartImages?.north ? highFidelityChartImageUrl(person.chartImages.north) : null;
     const portrait = SHOW_CELEBRITY_PORTRAITS && person.image ? absoluteImageUrl(person.image) : null;
     return {
       url: page,

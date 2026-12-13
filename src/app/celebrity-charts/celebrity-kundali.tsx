@@ -141,10 +141,10 @@ function InlineKundaliChart({ name, style, positions }: { name: string; style: "
   </svg>;
 }
 
-export default function CelebrityKundali({ name, slug, positions = [], chartImages, renderImages = true, bannerAction = "app", birthDate, birthTime, suggestionProfiles = celebrities }: { name: string; slug: string; positions?: PlanetPlacement[]; chartImages?: { south?: string; north?: string }; renderImages?: boolean; bannerAction?: "app" | "birth-chart"; birthDate?: string; birthTime?: string; suggestionProfiles?: Array<{ slug: string; name: string; image?: string }> }) {
+export default function CelebrityKundali({ name, slug, positions = [], chartImages, chartImageName, renderImages = true, bannerAction = "app", birthDate, birthTime, suggestionProfiles = celebrities }: { name: string; slug: string; positions?: PlanetPlacement[]; chartImages?: { south?: string; north?: string }; chartImageName?: string; renderImages?: boolean; bannerAction?: "app" | "birth-chart"; birthDate?: string; birthTime?: string; suggestionProfiles?: Array<{ slug: string; name: string; image?: string }> }) {
   const chartUrlForStyle = (style: "south" | "north") => {
-    const savedChartUrl = chartImages?.[style];
-    return savedChartUrl ? highFidelityChartImageUrl(savedChartUrl) : celebrityChartImageUrl({ slug, name, positions, style });
+    const savedChartUrl = chartImageName === name ? chartImages?.[style] : undefined;
+    return savedChartUrl ? highFidelityChartImageUrl(savedChartUrl) : celebrityChartImageUrl({ slug, name, positions, style, includeData: true });
   };
   const byName = new Map(positions.map((position) => [position.name, position]));
   const currentIndex = suggestionProfiles.findIndex((person) => person.slug === slug);

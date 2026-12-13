@@ -8,11 +8,11 @@ type CloudinaryUploadResponse = {
 };
 
 export async function saveCelebrityMedia(slug: string, kind: CelebrityMediaKind, blob: Blob) {
-  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim();
+  // This is the public Cloudinary account identifier configured for Sripada;
+  // keep an env override for other deployments, but allow production imports
+  // to work even when the public env var was not added to the hosting project.
+  const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME?.trim() || "q3rbjnug";
   const uploadPreset = process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET?.trim() || "kundali_admin_upload";
-  if (!cloudName) {
-    throw new Error("Cloudinary is not configured. Set NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME to your Cloudinary cloud name.");
-  }
 
   const extension = blob.type === "image/svg+xml" ? "svg" : blob.type === "image/png" ? "png" : "jpg";
   const formData = new FormData();

@@ -16,6 +16,7 @@ export type Celebrity = {
   planetPositions?: PlanetPlacement[];
   chartCalculatedAt?: string;
   chartImages?: { south?: string; north?: string };
+  chartImageName?: string;
 };
 
 // Biography and chart fields are left empty until verified birth information is added.
@@ -41,18 +42,28 @@ export const celebrities: Celebrity[] = [
   chartCalculatedAt: "",
 })).sort((a, b) => a.name.localeCompare(b.name));
 
-  export function canonicalCelebrityName(profile: Pick<Celebrity, "slug" | "name" | "birthPlace">): string {
-    const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
-    const knownProfile = celebrities.find((person) => person.slug === profile.slug);
-    const fallbackName = knownProfile?.name ?? profile.slug.split("-").filter(Boolean).map((part) => part[0].toUpperCase() + part.slice(1)).join(" ");
-    const profileName = typeof profile.name === "string" ? normalize(profile.name) : "";
-    const birthPlace = typeof profile.birthPlace === "string" ? profile.birthPlace : "";
-    const birthplace = normalize(birthPlace);
-    const birthplaceLocality = normalize(birthPlace.split(",")[0] ?? "");
-    if (profileName && birthplace && (profileName === birthplace || profileName === birthplaceLocality)) return fallbackName;
-    return typeof profile.name === "string" ? profile.name : fallbackName;
-  }
+function normalizedName(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
 
+export function celebrityNameMatchesBirthplace(profile: Pick<Celebrity, "name" | "birthPlace">) {
+  const name = typeof profile.name === "string" ? normalizedName(profile.name) : "";
+  const birthPlace = typeof profile.birthPlace === "string" ? profile.birthPlace : "";
+  if (!name || !birthPlace) return false;
+  return name === normalizedName(birthPlace) || name === normalizedName(birthPlace.split(",")[0] ?? "");
+}
+
+export function canonicalCelebrityName(profile: Pick<Celebrity, "slug" | "name" | "birthPlace">): string {
+  const knownProfile = celebrities.find((person) => person.slug === profile.slug);
+  const fallbackName = knownProfile?.name ?? profile.slug.split("-").filter(Boolean).map((part) => part[0].toUpperCase() + part.slice(1)).join(" ");
+  if (celebrityNameMatchesBirthplace(profile)) return fallbackName;
+  return typeof profile.name === "string" ? profile.name : fallbackName;
+}
+
+export function normalizeCelebrityProfile<T extends Celebrity>(profile: T): T {
+  if (!celebrityNameMatchesBirthplace(profile)) return profile;
+  return { ...profile, name: canonicalCelebrityName(profile), chartImages: undefined, chartImageName: undefined };
+}
 export function celebrityAge(date: string): number | null {
   if (!date) return null;
   const birth = new Date(`${date}T00:00:00`);

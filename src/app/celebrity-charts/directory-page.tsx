@@ -2,23 +2,17 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import SiteHeader from "../site-header";
-import { celebrities, SHOW_CELEBRITY_PORTRAITS } from "./celebrity-data";
-import { celebrityRepository } from "./celebrity-repository";
+import { SHOW_CELEBRITY_PORTRAITS, type Celebrity } from "./celebrity-data";
 import { celebrityDetailUrl } from "./celebrity-detail-url";
 
 const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
 
-export default function CelebrityChartsPage() {
-  const [profiles, setProfiles] = useState(celebrities);
+export default function CelebrityChartsPage({ initialProfiles }: { initialProfiles: Celebrity[] }) {
+  const [profiles] = useState(initialProfiles);
   const [query, setQuery] = useState("");
   const [activeLetter, setActiveLetter] = useState("All");
-  useEffect(() => {
-    let active = true;
-    celebrityRepository.readAll().then((items) => { if (active) setProfiles(items); }).catch(() => {});
-    return () => { active = false; };
-  }, []);
   const letters = useMemo(() => new Set(profiles.map((person) => person.name[0].toUpperCase())), [profiles]);
   const filtered = useMemo(() => profiles.filter((person) => {
     const matchesQuery = person.name.toLowerCase().includes(query.trim().toLowerCase());

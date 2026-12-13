@@ -283,7 +283,7 @@ export default function CelebrityAdminPage() {
             const image = await response.blob();
             chartImages[style] = await saveCelebrityMedia(slug, `kundali-${style}`, image);
           }
-          completeProfile = { ...profile, chartImages };
+          completeProfile = { ...profile, chartImages, chartImageName: name };
         } finally {
           setCalculating(false);
         }
@@ -371,7 +371,7 @@ export default function CelebrityAdminPage() {
         const chart = row.input.birthTime
           ? await calculateBirthChart(row.input.birthDate, row.input.birthTime, location)
           : null;
-        imported.push({
+        const profile: Celebrity = {
           slug: row.slug,
           name: row.input.name,
           birthDate: row.input.birthDate,
@@ -382,7 +382,18 @@ export default function CelebrityAdminPage() {
           image: "",
           ...(chart ?? { latitude: location.latitude, longitude: location.longitude, rashi: "", birthNakshatra: "", ascendant: "", planetPositions: [] }),
           chartCalculatedAt: chart ? new Date().toISOString() : "",
-        });
+        };
+
+        // Generate and upload both chart formats for every imported profile.
+        // When birth time is unknown, the chart is still created with its
+        // sign/house framework and celebrity name, without guessed placements.
+        const chartImages: { south?: string; north?: string } = {};
+        for (const style of ["south", "north"] as const) {
+          const response = await fetch(celebrityChartImageUrl({ slug: profile.slug, name: profile.name, positions: profile.planetPositions ?? [], style, includeData: true }));
+          if (!response.ok) throw new Error(`Could not generate the ${style} chart for ${profile.name}.`);
+          chartImages[style] = await saveCelebrityMedia(profile.slug, `kundali-${style}`, await response.blob());
+        }
+        imported.push({ ...profile, chartImages, chartImageName: profile.name });
       }
       await celebrityRepository.writeAll(imported);
       setProfiles(await celebrityRepository.readAll());

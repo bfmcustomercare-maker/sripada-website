@@ -1,7 +1,10 @@
 {
+  "/actor-birth-chart/[slug]/kundali.svg/route": "app/actor-birth-chart/[slug]/kundali.svg/route.js",
   "/page": "app/page.js",
-  "/yearly-horoscope/[sign]/page": "app/yearly-horoscope/[sign]/page.js",
-  "/yearly-horoscope/page": "app/yearly-horoscope/page.js",
+  "/[slug]/page": "app/[slug]/page.js",
   "/vpcb/celebrities/page": "app/vpcb/celebrities/page.js",
-  "/vpcb/page": "app/vpcb/page.js"
+  "/vpcb/learn/page": "app/vpcb/learn/page.js",
+  "/celebrity-Kundali/page": "app/celebrity-Kundali/page.js",
+  "/vpcb/page": "app/vpcb/page.js",
+  "/celebrity-Kundali/[detail]/page": "app/celebrity-Kundali/[detail]/page.js"
 }

@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = `Explore ${person.name}’s Vedic Kundali with available birth details, Ascendant, Moon sign, nakshatra, planetary positions, and Indian-style Rashi chart views.`;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   const path = celebrityDetailUrl(person.slug);
-  const savedImage = person.chartImages?.south;
+  const savedImage = person.chartImageName === person.name ? person.chartImages?.south : undefined;
   const imagePath = savedImage ? highFidelityChartImageUrl(savedImage) : celebrityChartImageUrl({ slug: person.slug, name: person.name, positions: person.planetPositions ?? [] });
   const image = imagePath.startsWith("http") ? imagePath : siteUrl ? `${siteUrl}${imagePath}` : imagePath;
   return {
@@ -46,7 +46,7 @@ export default async function CelebrityChartDetail({ params }: PageProps) {
   const person = profiles.find((item) => item.slug === slug);
   if (!person) notFound();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  const savedImage = person?.chartImages?.south;
+  const savedImage = person?.chartImageName === person?.name ? person.chartImages?.south : undefined;
   const imagePath = person ? (savedImage ? highFidelityChartImageUrl(savedImage) : celebrityChartImageUrl({ slug: person.slug, name: person.name, positions: person.planetPositions ?? [] })) : null;
   const imageUrl = imagePath ? (imagePath.startsWith("http") ? imagePath : siteUrl ? `${siteUrl}${imagePath}` : imagePath) : null;
   const structuredData = person && imageUrl ? {

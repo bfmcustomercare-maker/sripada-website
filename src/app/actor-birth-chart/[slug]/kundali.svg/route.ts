@@ -34,7 +34,13 @@ export async function GET(request: Request, { params }: RouteProps) {
   }
 
   const profile = await getPublicCelebrityProfile(slug);
-  const person = profile ?? celebrities.find((item) => item.slug === slug) ?? (query.get("name") ? { name: query.get("name") as string, slug, image: "" } : null);
+  // During admin import, a profile with this slug may already exist and still
+  // contain an old/corrupt name. Explicit chart-generation requests must use
+  // the name supplied by the importer, not that stale Firestore record.
+  const requestedName = query.get("name")?.trim();
+  const person = requestedName
+    ? { ...(profile ?? celebrities.find((item) => item.slug === slug) ?? {}), name: requestedName, slug }
+    : profile ?? celebrities.find((item) => item.slug === slug) ?? null;
   if (!person) return new NextResponse("Not found", { status: 404 });
 
   const rawPositions = query.get("p");

@@ -1,7 +1,7 @@
-import { collection, doc, getDocs, setDoc, writeBatch } from "firebase/firestore";
+import { collection, deleteField, doc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { readBrowserStorage } from "../../lib/browser-storage";
-import { canonicalCelebrityName, celebrities, type Celebrity } from "./celebrity-data";
+import { canonicalCelebrityName, celebrities, normalizeCelebrityProfile, type Celebrity } from "./celebrity-data";
 
 export interface CelebrityRepository {
   readAll(): Promise<Celebrity[]>;
@@ -28,7 +28,7 @@ function mergeProfiles(stored: Array<Celebrity & { deleted?: boolean }>): Celebr
   const profiles = new Map(celebrities.map((person) => [person.slug, person]));
   for (const person of stored) {
     if (person.deleted) profiles.delete(person.slug);
-    else profiles.set(person.slug, { ...person, name: canonicalCelebrityName(person) });
+    else profiles.set(person.slug, normalizeCelebrityProfile(person));
   }
   return [...profiles.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -81,7 +81,7 @@ const firebaseRepository: CelebrityRepository = {
     });
     for (let index = 0; index < repairs.length; index += 450) {
       const batch = writeBatch(db);
-      for (const repair of repairs.slice(index, index + 450)) batch.update(repair.ref, { name: repair.name });
+      for (const repair of repairs.slice(index, index + 450)) batch.update(repair.ref, { name: repair.name, chartImages: deleteField(), chartImageName: deleteField() });
       await batch.commit();
     }
     return repairs.length;

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { preloadBirthChartEngine, searchBirthPlaces, type BirthPlaceSuggestion } from "./celebrity-charts/birth-chart-calculator";
+import { readBrowserStorage, writeBrowserStorage } from "../lib/browser-storage";
 
 type Profile = { name: string; gender: string; date: string; time: string; place: string };
 
@@ -18,19 +19,22 @@ export default function HomeBirthForm() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("sripada-birth-form");
+      const saved = readBrowserStorage("local", "sripada-birth-form");
       if (saved) {
         const data = JSON.parse(saved) as { profile?: Profile; coordinates?: { latitude: number; longitude: number } | null };
         if (data.profile) setProfile(data.profile);
         setCoordinates(data.coordinates ?? null);
       }
-    } catch { localStorage.removeItem("sripada-birth-form"); }
-    setFormRestored(true);
+    } catch {
+      // Ignore malformed stored data; persistence is optional.
+    } finally {
+      setFormRestored(true);
+    }
   }, []);
 
   useEffect(() => {
     if (!formRestored) return;
-    localStorage.setItem("sripada-birth-form", JSON.stringify({ profile, coordinates }));
+    writeBrowserStorage("local", "sripada-birth-form", JSON.stringify({ profile, coordinates }));
   }, [formRestored, profile, coordinates]);
 
   async function searchPlace(value: string) {
@@ -51,7 +55,11 @@ export default function HomeBirthForm() {
     if (!coordinates) { setError("Select your birthplace from the location suggestions."); return; }
     setError("");
     setBusy(true);
-    sessionStorage.setItem("sripada-home-birth-profile", JSON.stringify({ ...profile, selectedCoordinates: coordinates }));
+    if (!writeBrowserStorage("session", "sripada-home-birth-profile", JSON.stringify({ ...profile, selectedCoordinates: coordinates }))) {
+      setBusy(false);
+      setError("Your browser is blocking session storage. Please allow storage to continue.");
+      return;
+    }
     router.push("/birth-chart?generate=1");
   }
 

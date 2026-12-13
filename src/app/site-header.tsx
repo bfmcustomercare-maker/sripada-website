@@ -17,6 +17,6 @@ export default function SiteHeader() {
     <nav aria-label="Main navigation">
       {links.map((link) => <Link href={link.href} prefetch={link.label === "Yearly Horoscope" ? false : undefined} key={link.label}>{link.label}</Link>)}
     </nav>
-    <a className="header-chart-link" href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span>↗</span></a>
+    <a className="header-chart-link" href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7" /></svg></a>
   </header>;
 }

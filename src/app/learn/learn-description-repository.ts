@@ -1,3 +1,5 @@
+import { readBrowserStorage, writeBrowserStorage } from "../../lib/browser-storage";
+
 export type LearnDescriptions = Record<string, string>;
 
 /** Persistence contract for Learn copy. Replace the adapter here when adding an API or database. */
@@ -12,7 +14,7 @@ const STORAGE_KEY = "sripada-learn-descriptions-v1";
 const localStorageRepository: LearnDescriptionRepository = {
   async readAll() {
     if (typeof window === "undefined") return {};
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = readBrowserStorage("local", STORAGE_KEY);
     if (!raw) return {};
     const value: unknown = JSON.parse(raw);
     if (!value || typeof value !== "object" || Array.isArray(value) || Object.values(value).some((item) => typeof item !== "string")) {
@@ -31,7 +33,9 @@ const localStorageRepository: LearnDescriptionRepository = {
 
   async replaceAll(descriptions) {
     if (typeof window !== "undefined") {
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(descriptions));
+      if (!writeBrowserStorage("local", STORAGE_KEY, JSON.stringify(descriptions))) {
+        throw new Error("Browser storage is disabled. Enable storage to save Learn descriptions.");
+      }
     }
   },
 };

@@ -20,8 +20,8 @@ export default function Home() {
         </div>
         <PlanetStrip />
         <div className="hero-actions">
-          <Link className="hero-action-primary" href="/learn">Learn <span>↗</span></Link>
-          <Link className="hero-action-secondary" href={yearlyHoroscopeUrl}>Yearly Horoscope <span>↗</span></Link>
+          <Link className="hero-action-primary" href="/learn">Learn <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7" /></svg></Link>
+          <Link className="hero-action-secondary" href={yearlyHoroscopeUrl}>Yearly Horoscope <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 12 12 4M5 4h7v7" /></svg></Link>
         </div>
         <blockquote className="leader-quote"><strong>“A good leader always climbs the highest mountain before a battle. He needs to see… as far as he can see.”</strong></blockquote>
       </div>

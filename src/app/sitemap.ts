@@ -8,7 +8,7 @@ import { SHOW_CELEBRITY_PORTRAITS } from "./celebrity-charts/celebrity-data";
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://sripadapanchaang.com").replace(/\/$/, "");
+  const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.sripada.online").replace(/\/$/, "");
 
   const profiles = await getPublicCelebrityProfiles();
   const yearlyData = await getPublicYearlyHoroscope();

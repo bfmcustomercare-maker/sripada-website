@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import SiteHeader from "../../site-header";
 import { MatchResults } from "../match-results";
 import type { MatchResult } from "../matching";
+import { readBrowserStorage } from "../../../lib/browser-storage";
 import "../marriage-compatibility.css";
 
 export default function MarriageCompatibilityResultPage() {
@@ -14,9 +15,9 @@ export default function MarriageCompatibilityResultPage() {
 
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("marriage-compatibility-result");
+      const saved = readBrowserStorage("session", "marriage-compatibility-result");
       if (saved) setResult(JSON.parse(saved) as MatchResult);
-    } catch { sessionStorage.removeItem("marriage-compatibility-result"); }
+    } catch { /* Show the empty state when stored data is malformed or unavailable. */ }
     setLoaded(true);
   }, []);
 

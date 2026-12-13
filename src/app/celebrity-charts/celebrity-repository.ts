@@ -1,5 +1,6 @@
 import { collection, doc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "../../lib/firebase";
+import { readBrowserStorage } from "../../lib/browser-storage";
 import { celebrities, type Celebrity } from "./celebrity-data";
 
 export interface CelebrityRepository {
@@ -32,7 +33,7 @@ const firebaseRepository: CelebrityRepository = {
   async readAll() {
     const stored = await readCloudProfiles();
     if (stored.length === 0 && typeof window !== "undefined") {
-      const legacy = window.localStorage.getItem(LEGACY_STORAGE_KEY);
+      const legacy = readBrowserStorage("local", LEGACY_STORAGE_KEY);
       if (legacy) {
         const oldProfiles = JSON.parse(legacy) as Celebrity[];
         if (Array.isArray(oldProfiles) && oldProfiles.length) {

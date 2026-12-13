@@ -12,8 +12,40 @@
 input[type="date"],
 input[type="time"],
 input[type="datetime-local"] {
+  display: block;
   box-sizing: border-box;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* Keep WebKit's native date/time value from imposing its intrinsic width. */
+input[type="date"]::-webkit-date-and-time-value,
+input[type="time"]::-webkit-date-and-time-value,
+input[type="datetime-local"]::-webkit-date-and-time-value {
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  text-align: left;
+}
+
+.field-label,
+.marriage-field,
+.learn-admin-field,
+.admin-auth-card label {
+  min-width: 0;
+}
+
+.field-label input,
+.learn-admin-field input,
+.learn-admin-field select,
+.learn-admin-field textarea,
+.admin-auth-card input {
+  width: 100%;
+  box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
 }
@@ -30,6 +62,13 @@ input[type="datetime-local"] {
 
   .home-form-card .field-label input[type="date"],
   .home-form-card .field-label input[type="time"] {
+    font-size: 16px;
+  }
+
+  .field-label input[type="date"],
+  .field-label input[type="time"],
+  .learn-admin-field input[type="date"],
+  .learn-admin-field input[type="time"] {
     font-size: 16px;
   }
 }

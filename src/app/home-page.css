@@ -660,7 +660,21 @@
   color: #fff;
 }
 
-.hero-action-primary span { color: #fff; font-size: 13px; }
+.hero-action-primary svg,
+.hero-action-secondary svg,
+.header-chart-link svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.hero-action-primary svg { color: #fff; }
+.header-chart-link svg { color: #ffd277; }
 
 .hero-actions .hero-action-secondary {
   border-color: #f1caca;
@@ -668,7 +682,7 @@
   color: var(--red);
 }
 
-.hero-action-secondary span { color: var(--red); font-size: 13px; }
+.hero-action-secondary svg { color: var(--red); }
 
 .home-form-card {
   background: #ffffffd9;
@@ -714,6 +728,10 @@
 }
 
 .home-form-card .field-label input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
   height: 40px;
   font-size: 11px;
 }
@@ -854,6 +872,11 @@
     width: 100%;
     justify-self: stretch;
     padding: 22px 19px 19px;
+  }
+
+  .home-form-card .field-label input {
+    min-width: 0;
+    font-size: 16px;
   }
 }
 

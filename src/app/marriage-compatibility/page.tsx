@@ -8,6 +8,7 @@ import SiteHeader from "../site-header";
 import { calculateBirthChart, preloadBirthChartEngine, searchBirthPlaces, type BirthPlaceSuggestion } from "../celebrity-charts/birth-chart-calculator";
 import { calculateMatch, rashis, type MatchPerson } from "./matching";
 import { MatchResults } from "./match-results";
+import { readBrowserStorage, writeBrowserStorage } from "../../lib/browser-storage";
 import "./marriage-compatibility.css";
 
 type PersonForm = { name: string; date: string; time: string; place: string; selected: BirthPlaceSuggestion | null };
@@ -50,7 +51,7 @@ export default function MarriageCompatibilityPage() {
   const [error, setError] = useState("");
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem("marriage-compatibility-form");
+      const saved = readBrowserStorage("session", "marriage-compatibility-form");
       if (saved) {
         const value = JSON.parse(saved) as { groom?: PersonForm; bride?: PersonForm };
         if (value.groom) setGroom(value.groom);
@@ -69,8 +70,9 @@ export default function MarriageCompatibilityPage() {
       if (!gm || !bm) throw new Error("The Moon position could not be calculated. Check the birth details and try again.");
       const person = (name: string, moon: NonNullable<typeof gm>, defaultName: string): MatchPerson => ({ name: name.trim() || defaultName, nakshatraIdx: Math.floor(moon.longitude / (360 / 27)), rashiIdx: rashis.indexOf(moon.rashi), pada: moon.pada });
       const match = calculateMatch(person(groom.name, gm, "Groom"), person(bride.name, bm, "Bride"));
-      sessionStorage.setItem("marriage-compatibility-form", JSON.stringify({ groom, bride }));
-      sessionStorage.setItem("marriage-compatibility-result", JSON.stringify(match));
+      const formSaved = writeBrowserStorage("session", "marriage-compatibility-form", JSON.stringify({ groom, bride }));
+      const resultSaved = writeBrowserStorage("session", "marriage-compatibility-result", JSON.stringify(match));
+      if (!formSaved || !resultSaved) throw new Error("Your browser is blocking session storage, so the match result cannot be opened. Please enable storage and try again.");
       router.push("/marriage-compatibility/result");
     } catch (e) { setError(e instanceof Error ? e.message : "Unable to calculate compatibility. Please try again."); }
     finally { setBusy(false); }

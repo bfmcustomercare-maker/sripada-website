@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import SiteHeader from "../site-header";
 import { calculateBirthChart, searchBirthPlaces, type BirthChartSummary, type BirthPlaceSuggestion } from "../celebrity-charts/birth-chart-calculator";
 import CelebrityKundali from "../celebrity-charts/celebrity-kundali";
+import { readBrowserStorage, removeBrowserStorage, writeBrowserStorage } from "../../lib/browser-storage";
 
 const tabs = ["Birth Chart", "Raja Yogas", "Vimshottari Dasha", "D9 Navamsa", "D10 Dasamsa", "Divisional Chart", "Shadbala", "Nakshatra Info", "Doshas", "Panchang"];
 const unlockedTabs = new Set([2, 3, 4, 7]);
@@ -143,25 +144,25 @@ export default function Home() {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem("sripada-birth-form");
+      const saved = readBrowserStorage("local", "sripada-birth-form");
       if (saved) {
         const data = JSON.parse(saved) as { profile?: Profile; coordinates?: { latitude: number; longitude: number } | null };
         if (data.profile) setProfile(data.profile);
         setCoordinates(data.coordinates ?? null);
       }
-    } catch { localStorage.removeItem("sripada-birth-form"); }
+    } catch { removeBrowserStorage("local", "sripada-birth-form"); }
     setFormRestored(true);
   }, []);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const homeBirthData = params.get("generate") === "1"
-      ? sessionStorage.getItem("sripada-home-birth-profile")
+      ? readBrowserStorage("session", "sripada-home-birth-profile")
       : null;
     if (params.get("generate") !== "1" || !homeBirthData) {
       if (params.get("generate") === "1") window.history.replaceState(null, "", window.location.pathname);
-      const savedChart = localStorage.getItem("sripada-birth-chart-request");
-      const savedForm = localStorage.getItem("sripada-birth-form");
+      const savedChart = readBrowserStorage("local", "sripada-birth-chart-request");
+      const savedForm = readBrowserStorage("local", "sripada-birth-form");
       if (!savedChart && !savedForm) {
         setRouteReady(true);
         return;
@@ -174,7 +175,7 @@ export default function Home() {
           setRouteReady(true);
           return;
         }
-        localStorage.setItem("sripada-birth-chart-request", JSON.stringify({ profile: saved.profile, coordinates: saved.coordinates }));
+        writeBrowserStorage("local", "sripada-birth-chart-request", JSON.stringify({ profile: saved.profile, coordinates: saved.coordinates }));
         setProfile(saved.profile);
         setCoordinates(saved.coordinates);
         setResult(saved.profile);
@@ -187,7 +188,7 @@ export default function Home() {
           .finally(() => { if (active) setBusy(false); });
         return () => { active = false; };
       } catch {
-        localStorage.removeItem("sripada-birth-chart-request");
+        removeBrowserStorage("local", "sripada-birth-chart-request");
         setRouteReady(true);
       }
       return;
@@ -204,13 +205,13 @@ export default function Home() {
         try {
           const place = selectedCoordinates ?? (await searchBirthPlaces(homeProfile.place))[0];
           if (!place) throw new Error("Select a birthplace from the location suggestions.");
-          localStorage.setItem("sripada-birth-chart-request", JSON.stringify({ profile: homeProfile, coordinates: place }));
+          writeBrowserStorage("local", "sripada-birth-chart-request", JSON.stringify({ profile: homeProfile, coordinates: place }));
           const calculated = await calculateBirthChart(homeProfile.date, homeProfile.time, place);
           if (active) {
             setCoordinates(place);
             setChartResult(calculated);
             setResult(homeProfile);
-            sessionStorage.removeItem("sripada-home-birth-profile");
+            removeBrowserStorage("session", "sripada-home-birth-profile");
           }
         } catch (cause) {
           if (active) setError(cause instanceof Error ? cause.message : "Could not calculate this birth chart.");
@@ -220,14 +221,14 @@ export default function Home() {
       })();
       return () => { active = false; };
     } catch {
-      sessionStorage.removeItem("sripada-home-birth-profile");
+      removeBrowserStorage("session", "sripada-home-birth-profile");
       setRouteReady(true);
     }
   }, []);
 
   useEffect(() => {
     if (!formRestored) return;
-    localStorage.setItem("sripada-birth-form", JSON.stringify({ profile, coordinates }));
+    writeBrowserStorage("local", "sripada-birth-form", JSON.stringify({ profile, coordinates }));
   }, [formRestored, profile, coordinates]);
 
   async function searchPlace(value: string) {
@@ -247,7 +248,7 @@ export default function Home() {
     setShowUnlockBanner(false);
     try {
       if (!coordinates) throw new Error("Select your birthplace from the location suggestions.");
-      localStorage.setItem("sripada-birth-chart-request", JSON.stringify({ profile, coordinates }));
+      writeBrowserStorage("local", "sripada-birth-chart-request", JSON.stringify({ profile, coordinates }));
       const computed = await calculateBirthChart(profile.date, profile.time, coordinates);
       setChartResult(computed);
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -255,7 +256,7 @@ export default function Home() {
     finally { setBusy(false); }
   }
 
-  function reset() { localStorage.removeItem("sripada-birth-chart-request"); setResult(null); setChartResult(null); setError(""); setTab(0); setShowUnlockBanner(false); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function reset() { removeBrowserStorage("local", "sripada-birth-chart-request"); setResult(null); setChartResult(null); setError(""); setTab(0); setShowUnlockBanner(false); window.scrollTo({ top: 0, behavior: "smooth" }); }
 
   function selectTab(index: number) {
     setTab(index);

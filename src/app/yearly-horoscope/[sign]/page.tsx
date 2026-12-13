@@ -8,7 +8,7 @@ import "../yearly-horoscope.css";
 type PageProps = { params: Promise<{ sign: string }>; searchParams: Promise<{ year?: string }> };
 export const revalidate = 60;
 const findSign = (slug: string) => yearlySigns.find((sign) => yearlySlug(sign) === slug.toLowerCase());
-const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://sripadapanchaang.com").replace(/\/$/, "");
+const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.sripada.online").replace(/\/$/, "");
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { sign: slug } = await params;

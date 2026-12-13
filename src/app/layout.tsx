@@ -5,7 +5,7 @@ import "./learn/learn-page.css";
 import "./celebrity-charts/celebrity-charts.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://sripadapanchaang.com"),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.sripada.online"),
   title: "Vedic Astrology, Birth Charts & Horoscopes | Sripada",
   description: "Explore Vedic astrology with Sripada: learn about grahas, houses, and nakshatras; calculate a birth chart; compare marriage compatibility; and read yearly horoscopes for all twelve Rashis.",
   keywords: ["Vedic astrology", "what is Vedic astrology", "Jyotisha", "birth chart", "planetary positions", "nakshatra", "Panchangam"],

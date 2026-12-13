@@ -2,7 +2,7 @@
 
 > Sripada is an astrology website focused on Vedic astrology (Jyotisha). It provides educational guides to grahas, houses, nakshatras, and planetary placements; Vedic birth chart tools; traditional marriage compatibility analysis; celebrity Kundali pages; and yearly horoscope readings for the twelve Rashis.
 
-Base URL: https://sripadapanchaang.com/
+Base URL: https://www.sripada.online/
 
 ## About this site
 

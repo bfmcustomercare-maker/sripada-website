@@ -1,7 +1,7 @@
 {
+  "/page": "app/page.js",
   "/yearly-horoscope/[sign]/page": "app/yearly-horoscope/[sign]/page.js",
+  "/yearly-horoscope/page": "app/yearly-horoscope/page.js",
   "/vpcb/celebrities/page": "app/vpcb/celebrities/page.js",
-  "/marriage-compatibility/page": "app/marriage-compatibility/page.js",
-  "/birth-chart/page": "app/birth-chart/page.js",
-  "/marriage-compatibility/result/page": "app/marriage-compatibility/result/page.js"
+  "/vpcb/page": "app/vpcb/page.js"
 }

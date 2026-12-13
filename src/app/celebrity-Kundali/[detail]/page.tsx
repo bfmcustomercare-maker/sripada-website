@@ -7,7 +7,9 @@ import { getPublicCelebrityProfiles } from "../../../lib/firebase-server";
 
 type PageProps = { params: Promise<{ detail: string }> };
 
-export const revalidate = 60;
+// Profile changes from the admin should be reflected on public detail pages
+// immediately rather than serving a stale ISR snapshot.
+export const revalidate = 0;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { detail: pathSlug } = await params;

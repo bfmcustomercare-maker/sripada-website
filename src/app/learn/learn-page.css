@@ -89,6 +89,15 @@
 .learn-article-hero { padding: 4px 0 21px; border-bottom: 1px solid var(--learn-line); }
 .learn-article-hero h1 { margin: 11px 0 9px; color: #3b2e26; font: 500 clamp(32px, 4vw, 46px)/1.1 Georgia, serif; letter-spacing: -.7px; }
 .learn-article-hero > p { max-width: 690px; margin: 0; color: var(--learn-muted); font-size: 12px; line-height: 1.8; }
+.learn-article-hero > p + p { margin-top: 14px; }
+.learn-app-banner { display: flex; max-width: 760px; align-items: center; justify-content: space-between; gap: 20px; margin-top: 22px; padding: 18px 20px; border: 1px solid #ead8bd; border-radius: 10px; background: linear-gradient(110deg, #fff8ec, #fff); }
+.learn-app-banner > div { display: grid; gap: 5px; }
+.learn-app-banner > div > span { color: #a76e22; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+.learn-app-banner > div > b { color: #3b2e26; font: 500 18px/1.3 Georgia, serif; }
+.learn-app-banner > div > small { color: #756a60; font-size: 11px; line-height: 1.5; }
+.learn-app-banner > a { display: inline-flex; flex: 0 0 auto; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 6px; background: #b70003; color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; }
+.learn-app-banner > a:hover { background: #920003; }
+.learn-app-banner > a > span { color: #ffd277; font-size: 15px; }
 .learn-article-section { margin-top: 30px; }
 .learn-article-section .learn-section-heading { align-items: flex-end; }
 .learn-placeholder-note { display: flex; align-items: flex-start; gap: 11px; margin: 20px 0 25px; padding: 13px 15px; border-left: 2px solid #c99e57; background: #fff9ec; }
@@ -227,6 +236,8 @@
 .learn-article-hero { padding-bottom: 24px; }
 .learn-article-hero h1 { color: #f9a825; font: 500 clamp(30px, 3.5vw, 42px)/1.18 Georgia, serif; letter-spacing: -.6px; }
 .learn-article-hero > p { color: #756a60; font-size: 16px; line-height: 1.75; }
+.learn-article-hero > p + p { margin-top: 18px; }
+.learn-article-hero .learn-app-banner { margin-top: 22px; }
 .learn-placeholder-note { border-left-color: #b70003; background: #fff5f3; }
 .learn-placeholder-note > span { color: #b70003; }
 .learn-placeholder-note p { color: #73685d; font-size: 14px; line-height: 1.7; }
@@ -285,6 +296,7 @@
 .learn-admin-field input[type="date"],
 .learn-admin-field input[type="time"] { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
 .learn-admin-field textarea { min-height: 220px; padding: 12px; resize: vertical; }
+.learn-admin-field textarea.learn-description-json-editor { min-height: 280px; font: 400 13px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; }
 .learn-admin-field input:focus,
 .learn-admin-field select:focus,
 .learn-admin-field textarea:focus { border-color: #b70003; outline: 2px solid #b700031a; }
@@ -327,21 +339,61 @@
 .celebrity-admin-list-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
 .celebrity-admin-list-heading h2 { margin: 0; color: #3c3028; font: 500 20px Georgia, serif; }
 .celebrity-admin-list-heading h2 small { color: #8a8076; font: 12px Arial, sans-serif; }
-.celebrity-admin-list-heading > button { padding: 8px 10px; border: 0; border-radius: 6px; background: #b70003; color: white; font-size: 12px; font-weight: 700; }
+.celebrity-admin-list-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.celebrity-admin-list-actions > button { padding: 8px 10px; border: 0; border-radius: 6px; background: #b70003; color: white; font-size: 12px; font-weight: 700; cursor: pointer; }
+.celebrity-admin-list-actions > .celebrity-admin-import-open { border: 1px solid #e5dcd1; background: #fff; color: #51443b; }
 .celebrity-admin-search { width: 100%; height: 40px; padding: 0 10px; border: 1px solid #ded7cf; border-radius: 6px; outline-color: #b70003; }
+.celebrity-admin-bulk-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; }
+.celebrity-admin-bulk-actions label { display: inline-flex; align-items: center; gap: 6px; color: #756a60; font-size: 11px; }
+.celebrity-admin-bulk-actions input,
+.celebrity-admin-select input { width: 15px !important; min-height: 15px !important; margin: 0; accent-color: #b70003; cursor: pointer; }
+.celebrity-admin-bulk-actions button { padding: 7px 9px; border: 1px solid #e8c9c5; border-radius: 6px; background: #fff; color: #a41318; font-size: 11px; font-weight: 700; cursor: pointer; }
+.celebrity-admin-bulk-actions button:disabled { opacity: .5; cursor: not-allowed; }
 .celebrity-admin-editor input[type="file"] { min-height: auto; padding: 9px; font-size: 12px; }
 .celebrity-admin-editor .learn-admin-field > small { color: #8a8076; font-size: 11px; font-weight: 400; }
 .celebrity-admin-photo-preview { position: relative; width: 112px; height: 112px; grid-column: 1 / -1; overflow: hidden; border-radius: 7px; background: #f6eee3; }
 .celebrity-admin-photo-preview img { object-fit: cover; }
 .celebrity-admin-photo-preview button { position: absolute; right: 4px; bottom: 4px; left: 4px; padding: 6px; border: 0; border-radius: 4px; background: #ffffffed; color: #8d1d23; font-size: 10px; font-weight: 700; }
 .celebrity-admin-items { max-height: 580px; overflow-y: auto; margin-top: 12px; }
-.celebrity-admin-item { display: flex; align-items: center; gap: 4px; border-bottom: 1px solid #f0e9df; }
+.celebrity-admin-item { display: flex; align-items: center; border-bottom: 1px solid #f0e9df; }
 .celebrity-admin-item.active { background: #fff5f3; }
+.celebrity-admin-select { display: inline-flex; align-items: center; justify-content: center; padding: 0 4px 0 2px; }
 .celebrity-admin-edit { display: flex; min-width: 0; flex: 1; flex-direction: column; gap: 4px; padding: 11px 8px; border: 0; background: transparent; color: #352d27; text-align: left; }
 .celebrity-admin-edit b { overflow: hidden; max-width: 100%; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .celebrity-admin-edit small { color: #938578; font-size: 10px; }
-.celebrity-admin-delete { width: 30px; height: 30px; border: 0; border-radius: 5px; background: transparent; color: #b70003; font-size: 20px; }
-.celebrity-admin-delete:hover { background: #fff0ed; }
+.celebrity-admin-delete-profile { border: 1px solid #e8c9c5 !important; background: #fff !important; color: #a41318 !important; }
+.celebrity-admin-delete-profile:hover:not(:disabled) { background: #fff0ed !important; }
+.celebrity-admin-delete-profile:disabled { opacity: .6; cursor: not-allowed; }
+.celebrity-import-backdrop { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; overflow-y: auto; padding: 24px; background: #211a16a8; }
+.celebrity-import-dialog { width: min(100%, 760px); max-height: min(90vh, 900px); overflow-y: auto; padding: clamp(20px, 4vw, 32px); border: 1px solid #efe9df; border-radius: 12px; background: #fff; box-shadow: 0 24px 80px #0003; }
+.celebrity-import-heading { display: flex; justify-content: space-between; gap: 16px; }
+.celebrity-import-heading span { color: #b70003; font-size: 11px; font-weight: 700; letter-spacing: 1.2px; }
+.celebrity-import-heading h2 { margin: 8px 0 0; color: #3c3028; font: 500 25px/1.3 Georgia, serif; }
+.celebrity-import-heading > button { width: 36px; height: 36px; border: 1px solid #e5dcd1; border-radius: 6px; background: #fff; color: #51443b; font-size: 22px; cursor: pointer; }
+.celebrity-import-dialog > p { color: #756a60; font-size: 13px; line-height: 1.6; }
+.celebrity-import-json { box-sizing: border-box; width: 100%; min-height: 190px; padding: 12px; border: 1px solid #ded7cf; border-radius: 7px; color: #26211d; font: 12px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; resize: vertical; }
+.celebrity-import-json:focus { border-color: #b70003; outline: 2px solid #b700031a; }
+.celebrity-import-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+.celebrity-import-actions > button { min-height: 40px; padding: 10px 14px; border: 0; border-radius: 6px; background: #b70003; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; }
+.celebrity-import-actions > button:disabled { opacity: .55; cursor: not-allowed; }
+.celebrity-import-actions > span { color: #756a60; font-size: 12px; line-height: 1.5; }
+.celebrity-import-review { margin-top: 22px; padding-top: 16px; border-top: 1px solid #f0e9df; }
+.celebrity-import-review h3 { margin: 0 0 8px; color: #3c3028; font-size: 14px; }
+.celebrity-import-location { display: grid; grid-template-columns: minmax(130px, .7fr) minmax(0, 1.3fr); align-items: center; gap: 12px; padding: 11px 0; border-bottom: 1px solid #f0e9df; }
+.celebrity-import-location > span { display: grid; gap: 4px; color: #352d27; font-size: 12px; }
+.celebrity-import-location small { color: #82776c; font-size: 11px; }
+.celebrity-import-location-controls { display: grid; min-width: 0; gap: 8px; }
+.celebrity-import-search { display: flex; min-width: 0; gap: 7px; }
+.celebrity-import-search input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 40px; padding: 7px 9px; border: 1px solid #ded7cf; border-radius: 6px; color: #352d27; font-size: 12px; }
+.celebrity-import-search-status { color: #756a60; font-size: 11px; }
+.celebrity-import-suggestions { display: grid; max-height: 190px; overflow-y: auto; margin: 0; padding: 4px; border: 1px solid #ded7cf; border-radius: 7px; background: #fff; box-shadow: 0 6px 18px #34251a12; list-style: none; }
+.celebrity-import-suggestions button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 10px; border: 0; border-radius: 5px; background: transparent; color: #352d27; text-align: left; cursor: pointer; }
+.celebrity-import-suggestions button:hover,
+.celebrity-import-suggestions button.selected { background: #fff0ed; }
+.celebrity-import-suggestions button span { font-size: 12px; }
+.celebrity-import-suggestions button small { flex: 0 0 auto; color: #82776c; font-size: 10px; }
+.celebrity-import-selected { color: #356b48 !important; }
+.celebrity-import-location .celebrity-import-error { color: #a41318; }
 .celebrity-admin-empty { padding: 10px 2px; color: #756a60; font-size: 12px; }
 .celebrity-admin-editor form { display: grid; min-width: 0; gap: 0 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .celebrity-admin-editor form > .learn-admin-field:first-child,
@@ -360,8 +412,11 @@
 .celebrity-admin-chart-note { margin: 4px 0 12px; }
 .celebrity-admin-coordinates { grid-column: 1 / -1; margin: -3px 0 12px; }
 @media (max-width: 760px) {
+  .learn-app-banner { align-items: flex-start; flex-direction: column; }
   .celebrity-admin-layout { grid-template-columns: 1fr; }
   .celebrity-admin-items { max-height: 260px; }
+  .celebrity-import-backdrop { place-items: start center; padding: 12px; }
+  .celebrity-import-location { grid-template-columns: 1fr; gap: 8px; }
 }
 @media (max-width: 620px) {
   .learn-admin-page { padding: 24px 15px 44px; }

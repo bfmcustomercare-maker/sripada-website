@@ -2,29 +2,32 @@ import { getApp, getApps, initializeApp } from "firebase/app";
 import { unstable_cache } from "next/cache";
 import { collection, doc, getDoc, getDocs, getFirestore } from "firebase/firestore";
 import { firebaseConfig } from "./firebase-config";
-import { celebrities, type Celebrity } from "../app/celebrity-charts/celebrity-data";
+import { canonicalCelebrityName, celebrities, type Celebrity } from "../app/celebrity-charts/celebrity-data";
 import { defaultYearlyData, isEditableYearlyData, type EditableYearlyData } from "../app/yearly-horoscope/yearly-repository";
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-const readCachedCelebrityProfiles = unstable_cache(async (): Promise<Celebrity[]> => {
+async function readCelebrityProfiles(): Promise<Celebrity[]> {
   try {
     const snapshot = await getDocs(collection(db, "celebrities"));
     const profiles = new Map(celebrities.map((person) => [person.slug, person]));
     for (const item of snapshot.docs) {
       const value = item.data();
       if (value.deleted) profiles.delete(item.id);
-      else profiles.set(item.id, { ...value, slug: item.id } as Celebrity);
+      else {
+        const profile = { ...value, slug: item.id } as Celebrity;
+        profiles.set(item.id, { ...profile, name: canonicalCelebrityName(profile) });
+      }
     }
     return [...profiles.values()].sort((a, b) => a.name.localeCompare(b.name));
   } catch {
     return celebrities;
   }
-}, ["public-celebrity-profiles-v1"], { revalidate: 60 });
+}
 
 export async function getPublicCelebrityProfiles(): Promise<Celebrity[]> {
-  return readCachedCelebrityProfiles();
+  return readCelebrityProfiles();
 }
 
 export async function getPublicCelebrityProfile(slug: string): Promise<Celebrity | null> {

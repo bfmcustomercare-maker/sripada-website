@@ -12,14 +12,79 @@ import { celebrityChartImageUrl } from "../../celebrity-charts/chart-image-url";
 import { saveCelebrityMedia } from "../../celebrity-charts/celebrity-media-repository";
 
 type CelebrityForm = Omit<Celebrity, "slug">;
+type ImportInput = { name: string; birthDate: string; birthTime: string; birthPlace: string; sex: string };
+type ImportRow = { input: ImportInput; slug: string; locations: BirthPlaceSuggestion[]; selectedLocation: string; searchQuery: string; showSuggestions: boolean; error?: string };
 const emptyForm: CelebrityForm = { name: "", birthDate: "", birthTime: "", birthPlace: "", sex: "", rashi: "", birthNakshatra: "", ascendant: "", image: "", latitude: undefined, longitude: undefined, planetPositions: [], chartCalculatedAt: "", chartImages: undefined };
 
 function slugify(value: string) {
   return value.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
 }
 
+function parseImportJson(value: string): unknown {
+  // Accept the common trailing-comma formatting mistake while preserving commas inside strings.
+  let cleaned = "";
+  let inString = false;
+  let escaped = false;
+  for (let index = 0; index < value.length; index++) {
+    const character = value[index];
+    if (inString) {
+      cleaned += character;
+      if (escaped) escaped = false;
+      else if (character === "\\") escaped = true;
+      else if (character === '"') inString = false;
+      continue;
+    }
+    if (character === '"') {
+      inString = true;
+      cleaned += character;
+    } else if (character === ",") {
+      let next = index + 1;
+      while (/\s/.test(value[next] ?? "")) next++;
+      if (value[next] !== "]" && value[next] !== "}") cleaned += character;
+    } else cleaned += character;
+  }
+  return JSON.parse(cleaned) as unknown;
+}
+
+function importText(record: Record<string, unknown>, keys: string[], label: string) {
+  const value = keys.map((key) => record[key]).find((item) => typeof item === "string");
+  if (typeof value !== "string" || !value.trim()) throw new Error(`Missing ${label}.`);
+  return value.trim();
+}
+
+function importOptionalText(record: Record<string, unknown>, keys: string[], label: string) {
+  const value = keys.map((key) => record[key]).find((item) => item !== undefined);
+  if (value === undefined || value === null || value === "") return "";
+  if (typeof value !== "string") throw new Error(`${label} must be a string or null.`);
+  return value.trim();
+}
+
+function locationMatchScore(query: string, candidate: BirthPlaceSuggestion) {
+  const candidateName = candidate.name.toLowerCase();
+  const parts = query.toLowerCase().split(",").map((part) => part.trim()).filter(Boolean);
+  return parts.reduce((score, part) => score + (candidateName.includes(part) ? 2 : 0), 0);
+}
+
+function confidentLocationMatch(query: string, locations: BirthPlaceSuggestion[]) {
+  const requestedLocality = query.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  if (requestedLocality.length < 3) return undefined;
+  return locations.find((location) => {
+    const resultLocality = location.name.split(",")[0].toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    return resultLocality === requestedLocality;
+  });
+}
+
+function normalizedLocationName(value: string) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function birthplaceLooksLikeCelebrityName(birthPlace: string, celebrityName: string) {
+  return normalizedLocationName(birthPlace.split(",")[0]) === normalizedLocationName(celebrityName);
+}
+
 export default function CelebrityAdminPage() {
   const [profiles, setProfiles] = useState<Celebrity[]>([]);
+  const [selectedProfiles, setSelectedProfiles] = useState<string[]>([]);
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null);
   const [form, setForm] = useState<CelebrityForm>(emptyForm);
   const [filter, setFilter] = useState("");
@@ -28,13 +93,28 @@ export default function CelebrityAdminPage() {
   const [calculating, setCalculating] = useState(false);
   const [placeSuggestions, setPlaceSuggestions] = useState<BirthPlaceSuggestion[]>([]);
   const [suggestionsLoading, setSuggestionsLoading] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importJson, setImportJson] = useState("");
+  const [importRows, setImportRows] = useState<ImportRow[]>([]);
+  const [importNotice, setImportNotice] = useState("");
+  const [importBusy, setImportBusy] = useState(false);
+  const [searchingImportSlug, setSearchingImportSlug] = useState<string | null>(null);
+  const [activeImportSearch, setActiveImportSearch] = useState<{ slug: string; query: string; celebrityName: string } | null>(null);
 
   useEffect(() => {
     let active = true;
-    celebrityRepository.readAll().then((items) => {
+    (async () => {
+      let repairedCount = 0;
+      try {
+        repairedCount = await celebrityRepository.repairNamesMatchingBirthplaces();
+      } catch {
+        // Continue loading; canonical display names are still corrected while reading.
+      }
+      return celebrityRepository.readAll().then((items) => ({ items, repairedCount }));
+    })().then(({ items, repairedCount }) => {
       if (!active) return;
       setProfiles(items);
-      setNotice("Choose a celebrity to edit or add a profile.");
+      setNotice(repairedCount ? `Corrected ${repairedCount} profile name(s) that matched their birthplace.` : "Choose a celebrity to edit or add a profile.");
       setReady(true);
     }).catch(() => {
       setNotice("Could not load saved profiles.");
@@ -42,6 +122,49 @@ export default function CelebrityAdminPage() {
     });
     return () => { active = false; };
   }, []);
+
+  useEffect(() => {
+    const search = activeImportSearch;
+    const query = search?.query.trim() ?? "";
+    if (!search || query.length < 3) return;
+    let active = true;
+    const timeout = window.setTimeout(async () => {
+      setSearchingImportSlug(search.slug);
+      if (birthplaceLooksLikeCelebrityName(query, search.celebrityName)) {
+        setImportRows((current) => current.map((row) => row.slug === search.slug ? {
+          ...row,
+          locations: [],
+          selectedLocation: "",
+          showSuggestions: true,
+          error: "This search matches the celebrity name, not a birthplace. Type the actual city or place of birth.",
+        } : row));
+        setSearchingImportSlug(null);
+        return;
+      }
+      try {
+        let locations = await searchBirthPlaces(query);
+        if (!locations.length && query.includes(",")) locations = await searchBirthPlaces(query.split(",")[0].trim());
+        locations = locations.filter((location) => normalizedLocationName(location.name.split(",")[0]) !== normalizedLocationName(search.celebrityName));
+        locations.sort((a, b) => locationMatchScore(query, b) - locationMatchScore(query, a));
+        if (active) setImportRows((current) => current.map((row) => row.slug === search.slug && row.searchQuery === search.query ? {
+          ...row,
+          locations,
+          selectedLocation: "",
+          showSuggestions: true,
+          error: locations.length ? undefined : `No locations found for “${query}”. Try adding the region or country.`,
+        } : row));
+      } catch (error) {
+        if (active) setImportRows((current) => current.map((row) => row.slug === search.slug && row.searchQuery === search.query ? { ...row, locations: [], selectedLocation: "", showSuggestions: true, error: error instanceof Error ? error.message : "Location search failed." } : row));
+      } finally {
+        if (active) setSearchingImportSlug((current) => current === search.slug ? null : current);
+      }
+    }, 350);
+    return () => {
+      active = false;
+      window.clearTimeout(timeout);
+      setSearchingImportSlug((current) => current === search.slug ? null : current);
+    };
+  }, [activeImportSearch]);
 
   useEffect(() => {
     const query = form.birthPlace.trim();
@@ -68,6 +191,32 @@ export default function CelebrityAdminPage() {
   }, [form.birthPlace, form.latitude, form.longitude]);
 
   const shownProfiles = useMemo(() => profiles.filter((profile) => profile.name.toLowerCase().includes(filter.toLowerCase())), [profiles, filter]);
+  const allShownSelected = shownProfiles.length > 0 && shownProfiles.every((profile) => selectedProfiles.includes(profile.slug));
+
+  function toggleProfileSelection(slug: string) {
+    setSelectedProfiles((current) => current.includes(slug) ? current.filter((item) => item !== slug) : [...current, slug]);
+  }
+
+  function toggleShownProfiles() {
+    setSelectedProfiles((current) => allShownSelected
+      ? current.filter((slug) => !shownProfiles.some((profile) => profile.slug === slug))
+      : [...new Set([...current, ...shownProfiles.map((profile) => profile.slug)])]);
+  }
+
+  async function deleteSelectedProfiles() {
+    const selected = profiles.filter((profile) => selectedProfiles.includes(profile.slug));
+    if (!selected.length || !window.confirm(`Delete ${selected.length} selected profile${selected.length === 1 ? "" : "s"}?`)) return;
+    try {
+      const deletedSlugs = selected.map((profile) => profile.slug);
+      const next = await celebrityRepository.deleteMany(deletedSlugs);
+      setProfiles(next);
+      setSelectedProfiles([]);
+      if (selectedSlug && deletedSlugs.includes(selectedSlug)) addNew();
+      setNotice(`Deleted ${selected.length} profile${selected.length === 1 ? "" : "s"}.`);
+    } catch {
+      setNotice("Could not delete the selected profiles.");
+    }
+  }
 
   function edit(profile: Celebrity) {
     setSelectedSlug(profile.slug);
@@ -145,6 +294,107 @@ export default function CelebrityAdminPage() {
       setNotice(`Saved ${name}.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not save this profile. Check Firebase permissions and try again.");
+    }
+  }
+
+  async function prepareImport() {
+    setImportBusy(true);
+    setImportNotice("");
+    setImportRows([]);
+    try {
+      const parsed = parseImportJson(importJson);
+      if (!Array.isArray(parsed) || parsed.length === 0) throw new Error("Paste a non-empty JSON array of celebrity profiles.");
+      const seen = new Set<string>();
+      const inputs: ImportInput[] = parsed.map((item, index) => {
+        if (!item || typeof item !== "object" || Array.isArray(item)) throw new Error(`Entry ${index + 1} must be a JSON object.`);
+        const record = item as Record<string, unknown>;
+        const name = importText(record, ["name"], `name in entry ${index + 1}`);
+        const birthDate = importText(record, ["date_of_birth", "dateOfBirth", "birthDate"], `date_of_birth in entry ${index + 1}`);
+        const rawTime = importOptionalText(record, ["time_of_birth", "timeOfBirth", "birthTime"], `time_of_birth in entry ${index + 1}`);
+        const birthPlace = importText(record, ["place_of_birth", "placeOfBirth", "birthPlace"], `place_of_birth in entry ${index + 1}`);
+        const gender = importText(record, ["gender", "sex"], `gender in entry ${index + 1}`);
+        const [year, month, day] = birthDate.split("-").map(Number);
+        const parsedDate = new Date(Date.UTC(year, month - 1, day));
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || parsedDate.getUTCFullYear() !== year || parsedDate.getUTCMonth() !== month - 1 || parsedDate.getUTCDate() !== day) {
+          throw new Error(`Entry ${index + 1} has an invalid date_of_birth; use YYYY-MM-DD.`);
+        }
+        if (rawTime && !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(rawTime)) {
+          throw new Error(`Entry ${index + 1} has an invalid time_of_birth; use HH:mm or HH:mm:ss.`);
+        }
+        const normalizedGender = gender.toLowerCase();
+        if (!["male", "female", "other"].includes(normalizedGender)) throw new Error(`Entry ${index + 1} gender must be Male, Female, or Other.`);
+        const slug = slugify(name);
+        if (!slug) throw new Error(`Entry ${index + 1} name must contain letters or numbers.`);
+        if (seen.has(slug)) throw new Error(`Duplicate celebrity name in JSON: ${name}.`);
+        seen.add(slug);
+        return { name, birthDate, birthTime: rawTime ? rawTime.slice(0, 5) : "", birthPlace, sex: normalizedGender[0].toUpperCase() + normalizedGender.slice(1) };
+      });
+
+      const rows: ImportRow[] = [];
+      for (const input of inputs) {
+        if (birthplaceLooksLikeCelebrityName(input.birthPlace, input.name)) {
+          rows.push({ input, slug: slugify(input.name), locations: [], selectedLocation: "", searchQuery: "", showSuggestions: true, error: "The supplied birthplace is the celebrity's name. Type the actual city or place of birth to find suggestions." });
+          continue;
+        }
+        try {
+          let locations = await searchBirthPlaces(input.birthPlace);
+          if (!locations.length && input.birthPlace.includes(",")) {
+            locations = await searchBirthPlaces(input.birthPlace.split(",")[0].trim());
+          }
+          locations = locations.filter((location) => normalizedLocationName(location.name.split(",")[0]) !== normalizedLocationName(input.name));
+          locations.sort((a, b) => locationMatchScore(input.birthPlace, b) - locationMatchScore(input.birthPlace, a));
+          const confidentMatch = confidentLocationMatch(input.birthPlace, locations);
+          rows.push({ input, slug: slugify(input.name), locations, selectedLocation: confidentMatch ? `${confidentMatch.latitude},${confidentMatch.longitude}` : "", searchQuery: input.birthPlace, showSuggestions: !confidentMatch, error: !locations.length ? `No location match found for “${input.birthPlace}”. Search for the city or a nearby well-known place.` : confidentMatch ? undefined : "Please choose the correct location from the suggestions." });
+        } catch (error) {
+          rows.push({ input, slug: slugify(input.name), locations: [], selectedLocation: "", searchQuery: input.birthPlace, showSuggestions: true, error: error instanceof Error ? error.message : "Location search failed." });
+        }
+      }
+      setImportRows(rows);
+      const unresolved = rows.filter((row) => row.error).length;
+      setImportNotice(unresolved ? `${unresolved} location(s) need correction before importing.` : `Found location matches for ${rows.length} profile(s). Review each match before importing.`);
+    } catch (error) {
+      setImportNotice(error instanceof Error ? error.message : "Could not read the JSON data.");
+    } finally {
+      setImportBusy(false);
+    }
+  }
+
+  async function importProfiles() {
+    if (importBusy || !importRows.length || importRows.some((row) => row.error || !row.selectedLocation)) return;
+    setImportBusy(true);
+    setImportNotice("Calculating charts and importing profiles…");
+    try {
+      const imported: Celebrity[] = [];
+      for (const row of importRows) {
+        const location = row.locations.find((item) => `${item.latitude},${item.longitude}` === row.selectedLocation);
+        if (!location) throw new Error(`Select a valid location for ${row.input.name}.`);
+        const chart = row.input.birthTime
+          ? await calculateBirthChart(row.input.birthDate, row.input.birthTime, location)
+          : null;
+        imported.push({
+          slug: row.slug,
+          name: row.input.name,
+          birthDate: row.input.birthDate,
+          birthTime: row.input.birthTime,
+          // Persist the selected geocoder result, not the unverified input string.
+          birthPlace: location.name,
+          sex: row.input.sex,
+          image: "",
+          ...(chart ?? { latitude: location.latitude, longitude: location.longitude, rashi: "", birthNakshatra: "", ascendant: "", planetPositions: [] }),
+          chartCalculatedAt: chart ? new Date().toISOString() : "",
+        });
+      }
+      await celebrityRepository.writeAll(imported);
+      setProfiles(await celebrityRepository.readAll());
+      const missingTimes = importRows.filter((row) => !row.input.birthTime).length;
+      setImportNotice(`Imported ${imported.length} profile(s) with the reviewed locations.${missingTimes ? ` ${missingTimes} profile(s) have no birth time, so chart placements were left blank.` : ""}`);
+      setNotice(`Imported ${imported.length} celebrity profile(s).`);
+      setImportJson("");
+      setImportRows([]);
+    } catch (error) {
+      setImportNotice(error instanceof Error ? error.message : "Import failed. No profiles were saved.");
+    } finally {
+      setImportBusy(false);
     }
   }
 
@@ -237,11 +487,12 @@ export default function CelebrityAdminPage() {
     <header className="learn-admin-header"><div><span>SRIPADA · ADMIN</span><h1>Celebrity Kundali</h1><p>Add and maintain celebrity profile details.</p></div><Link href="/vpcb">← Admin home</Link></header>
     <div className="celebrity-admin-layout">
       <aside className="learn-admin-card celebrity-admin-list">
-        <div className="celebrity-admin-list-heading"><h2>Profiles <small>{profiles.length}</small></h2><button type="button" onClick={addNew}>＋ Add</button></div>
+        <div className="celebrity-admin-list-heading"><h2>Profiles <small>{profiles.length}</small></h2><div className="celebrity-admin-list-actions"><button type="button" className="celebrity-admin-import-open" onClick={() => { setImportOpen(true); setImportNotice(""); }}>Import JSON</button><button type="button" onClick={addNew}>＋ Add</button></div></div>
         <input className="celebrity-admin-search" value={filter} onChange={(event) => setFilter(event.target.value)} placeholder="Find a celebrity" aria-label="Find a celebrity" />
+        <div className="celebrity-admin-bulk-actions"><label><input type="checkbox" checked={allShownSelected} onChange={toggleShownProfiles} disabled={!shownProfiles.length} /> Select all shown</label><button type="button" disabled={!selectedProfiles.length || !ready} onClick={() => void deleteSelectedProfiles()}>Delete selected ({selectedProfiles.length})</button></div>
         <div className="celebrity-admin-items">{shownProfiles.map((profile) => <div className={`celebrity-admin-item ${selectedSlug === profile.slug ? "active" : ""}`} key={profile.slug}>
+          <label className="celebrity-admin-select"><input type="checkbox" checked={selectedProfiles.includes(profile.slug)} onChange={() => toggleProfileSelection(profile.slug)} aria-label={`Select ${profile.name}`} /></label>
           <button type="button" className="celebrity-admin-edit" onClick={() => edit(profile)}><b>{profile.name}</b><small>{profile.birthDate || "Birth details not entered"}</small></button>
-          <button type="button" className="celebrity-admin-delete" onClick={() => void remove(profile)} aria-label={`Delete ${profile.name}`}>×</button>
         </div>)}{shownProfiles.length === 0 && <p className="celebrity-admin-empty">No profiles match your search.</p>}</div>
       </aside>
       <section className="learn-admin-card celebrity-admin-editor">
@@ -268,9 +519,33 @@ export default function CelebrityAdminPage() {
           </div>
           <label className="learn-admin-field">Ascendant<input readOnly value={form.ascendant} placeholder="Calculated from birth time and place" /></label>
           {form.latitude !== undefined && form.longitude !== undefined && <small className="celebrity-admin-coordinates">Birthplace coordinates: {form.latitude.toFixed(4)}, {form.longitude.toFixed(4)}</small>}
-          <div className="learn-admin-actions"><button type="submit" disabled={!ready || calculating}>{calculating ? "Calculating…" : "Save profile"}</button><span>{notice}</span></div>
+          <div className="learn-admin-actions"><button type="submit" disabled={!ready || calculating}>{calculating ? "Calculating…" : "Save profile"}</button>{selectedSlug && profiles.some((profile) => profile.slug === selectedSlug) && <button type="button" className="celebrity-admin-delete-profile" disabled={!ready || calculating} onClick={() => { const profile = profiles.find((item) => item.slug === selectedSlug); if (profile) void remove(profile); }}>Delete profile</button>}<span>{notice}</span></div>
         </form>
       </section>
     </div>
+    {importOpen && <div className="celebrity-import-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget && !importBusy) setImportOpen(false); }}>
+      <section className="celebrity-import-dialog" role="dialog" aria-modal="true" aria-labelledby="celebrity-import-title">
+        <div className="celebrity-import-heading"><div><span>SRIPADA · BULK IMPORT</span><h2 id="celebrity-import-title">Import celebrity profiles</h2></div><button type="button" aria-label="Close import dialog" disabled={importBusy} onClick={() => setImportOpen(false)}>×</button></div>
+        <p>Paste a JSON array with name, date_of_birth, place_of_birth, time_of_birth, and gender. Review the matched location for every profile; the selected location supplies the chart coordinates.</p>
+        <textarea className="celebrity-import-json" value={importJson} onChange={(event) => { setImportJson(event.target.value); setImportRows([]); setImportNotice(""); }} placeholder={'[\n  {\n    "name": "Prabhas",\n    "date_of_birth": "1979-10-23",\n    "place_of_birth": "Chennai, Tamil Nadu, India",\n    "time_of_birth": "12:00:00",\n    "gender": "Male"\n  }\n]'} aria-label="Celebrity profiles JSON" />
+        <div className="celebrity-import-actions"><button type="button" disabled={importBusy || !importJson.trim()} onClick={() => void prepareImport()}>{importBusy && !importRows.length ? "Checking…" : "Check locations"}</button><span>{importNotice}</span></div>
+        {importRows.length > 0 && <div className="celebrity-import-review"><h3>Review locations · {importRows.length} profile(s)</h3>{importRows.map((row) => <div className="celebrity-import-location" key={row.slug}>
+          <span><b>{row.input.name}</b><small>Birthplace in JSON: {row.input.birthPlace}</small></span>
+          <div className="celebrity-import-location-controls">
+            <div className="celebrity-import-search"><input aria-label={`Search birthplace for ${row.input.name}`} value={row.searchQuery} onChange={(event) => { const query = event.target.value; setImportRows((current) => current.map((item) => item.slug === row.slug ? { ...item, searchQuery: query, locations: [], selectedLocation: "", showSuggestions: true, error: undefined } : item)); setActiveImportSearch({ slug: row.slug, query, celebrityName: row.input.name }); }} placeholder="Type a city, region, or country" /></div>
+            {searchingImportSlug === row.slug && <small className="celebrity-import-search-status">Searching locations…</small>}
+            {row.showSuggestions && row.locations.length > 0 && <ul className="celebrity-import-suggestions" aria-label={`Location suggestions for ${row.input.name}`}>{row.locations.map((location) => {
+              const value = `${location.latitude},${location.longitude}`;
+              const isSelected = row.selectedLocation === value;
+              return <li key={value}><button type="button" className={isSelected ? "selected" : ""} onClick={() => setImportRows((current) => current.map((item) => item.slug === row.slug ? { ...item, selectedLocation: value, showSuggestions: false, error: undefined } : item))}><span>{location.name}</span><small>{location.latitude.toFixed(3)}, {location.longitude.toFixed(3)}</small></button></li>;
+            })}</ul>}
+            {row.selectedLocation && <small className="celebrity-import-selected">Selected: {row.locations.find((location) => `${location.latitude},${location.longitude}` === row.selectedLocation)?.name}</small>}
+            {row.error && <small className="celebrity-import-error">{row.error}</small>}
+          </div>
+        </div>)}
+          <div className="celebrity-import-actions"><button type="button" disabled={importBusy || importRows.some((row) => row.error || !row.selectedLocation)} onClick={() => void importProfiles()}>{importBusy ? "Importing…" : `Import ${importRows.length} profile(s)`}</button>{importRows.some((row) => row.error) && <span>Fix the location search errors in the JSON before importing.</span>}</div>
+        </div>}
+      </section>
+    </div>}
   </main>;
 }

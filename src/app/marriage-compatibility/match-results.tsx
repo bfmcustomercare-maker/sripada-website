@@ -45,7 +45,10 @@ export function MatchResults({ result, onEdit }: { result: MatchResult; onEdit: 
       <div className="marriage-couple-heart" aria-hidden="true">♥</div>
       <div className="marriage-couple-person"><Image src="/marriage/brideleft.png" alt="" width={40} height={40} /><b>{result.bride.name}</b><span>{nakshatras[result.bride.nakshatraIdx]}<br />{rashis[result.bride.rashiIdx]}</span></div>
     </div>
-    <div className="marriage-priority-note">Shashta Ashtakalu and Nakshatra Bala are given first priority</div>
+    <aside className="marriage-muhurta-banner">
+      <div><span>PLAN YOUR WEDDING</span><b>Find marriage muhurtas in the Sripada app</b><small>Explore auspicious wedding dates and timings.</small></div>
+      <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>
+    </aside>
     <section className="marriage-flutter-card marriage-ashtakoota" onClick={scoreClick} style={{borderColor:`${result.color}cc`,boxShadow:`0 4px 16px ${result.color}1a`}}>
       <div className="marriage-ashtakoota-heading"><b>Ashtakoota Score</b><div className="marriage-score-ring" style={{ "--score-color": result.color, "--score-progress": `${(result.score / 36) * 100}%` } as CSSProperties}><div><strong>{result.score.toFixed(1)}</strong><span>/ 36</span></div></div></div>
       {scoreExpanded && <div className="marriage-expanded-content"><div className="marriage-ashtakoota-label"><b>Ashtakoota Guna</b></div>{result.guna.map((item) => { const pct=item.points/item.max, color=pct>=.7?"#4caf50":pct>=.4?"#f9a825":"#e53935"; return <article className="marriage-flutter-guna" key={item.name}><div className="marriage-flutter-guna-top"><b>{item.name}</b><strong style={{ color }}>{item.points} / {item.max}</strong></div><div className="marriage-flutter-track"><i style={{ width:`${pct*100}%`, background:color }} /></div><p>{item.note}</p></article>; })}<div className="marriage-flutter-total"><b>Total</b><strong style={{ color:result.color }}>{result.score.toFixed(1)} / 36</strong></div><div className="marriage-level-note" style={{ color:result.color, borderColor:`${result.color}4d`, background:`${result.color}1a` }}>{result.level}</div></div>}

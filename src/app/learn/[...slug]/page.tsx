@@ -8,6 +8,13 @@ import { grahas, houses, houseName, houseSlug, nakshatras, rashis } from "../lea
 
 type PageProps = { params: Promise<{ slug: string[] }> };
 
+function LearnAppBanner() {
+  return <aside className="learn-app-banner">
+    <div><span>CONTINUE YOUR ASTROLOGY JOURNEY</span><b>Explore more with the Sripada app</b><small>Get detailed Panchangam, horoscope, and astrology features in one place.</small></div>
+    <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>
+  </aside>;
+}
+
 function getTopic(slug: string[]) {
   if (slug[0] === "grahas" && slug.length >= 2) {
     const graha = grahas.find((item) => item.slug === slug[1]);
@@ -64,7 +71,7 @@ export default async function LearnTopicPage({ params }: PageProps) {
   if (topic.kind === "graha") {
     return <LearnShell activePath={path}>
       <LearnBreadcrumbs items={[{ label: "Grahas", href: "/learn#grahas" }, { label: topic.graha.name }]} />
-      <div className="learn-article-hero"><span className="learn-eyebrow">GRAHA GUIDE</span><h1>{topic.graha.name} in Vedic Astrology</h1><LearnDescription descriptionKey={learnDescriptionKey.graha(topic.graha.slug)} fallback={`${topic.graha.name} description`} /></div>
+      <div className="learn-article-hero"><span className="learn-eyebrow">GRAHA GUIDE</span><h1>{topic.graha.name} in Vedic Astrology</h1><LearnDescription descriptionKey={learnDescriptionKey.graha(topic.graha.slug)} fallback={`${topic.graha.name} description`} /><LearnAppBanner /></div>
       <section className="learn-article-section">
         <div className="learn-section-heading"><div><span>CHOOSE A HOUSE</span><h2>{topic.graha.name} through the twelve houses</h2></div><p>Each house guide links to all twelve rashis.</p></div>
         <div className="learn-house-grid">{houses.map((house, index) => <Link href={`/learn/grahas/${topic.graha.slug}/${houseSlug(index)}`} key={house}><span>{String(index + 1).padStart(2, "0")}</span><b>{topic.graha.name} in the {house}</b><i>→</i></Link>)}</div>
@@ -75,7 +82,7 @@ export default async function LearnTopicPage({ params }: PageProps) {
   if (topic.kind === "placement") {
     return <LearnShell activePath={path}>
       <LearnBreadcrumbs items={[{ label: "Grahas", href: "/learn#grahas" }, { label: topic.graha.name, href: `/learn/grahas/${topic.graha.slug}` }, { label: houseName(topic.houseIndex) }]} />
-      <div className="learn-article-hero"><span className="learn-eyebrow">PLANETARY PLACEMENT · HOUSE {topic.houseIndex + 1}</span><h1>{topic.graha.name} in the {houseName(topic.houseIndex)}</h1><LearnDescription descriptionKey={learnDescriptionKey.placement(topic.graha.slug, topic.houseIndex + 1)} fallback={`${topic.graha.name} in the ${houseName(topic.houseIndex)} description`} /></div>
+      <div className="learn-article-hero"><span className="learn-eyebrow">PLANETARY PLACEMENT · HOUSE {topic.houseIndex + 1}</span><h1>{topic.graha.name} in the {houseName(topic.houseIndex)}</h1><LearnDescription descriptionKey={learnDescriptionKey.placement(topic.graha.slug, topic.houseIndex + 1)} fallback={`${topic.graha.name} in the ${houseName(topic.houseIndex)} description`} /><LearnAppBanner /></div>
       <section className="learn-article-section">
         <div className="learn-section-heading"><div><span>TWELVE RASHI COMBINATIONS</span><h2>{topic.graha.name} in the {houseName(topic.houseIndex)}</h2></div></div>
         <div className="learn-rashi-grid">{rashis.map((rashi, index) => <Link href={`/learn/grahas/${topic.graha.slug}/${houseSlug(topic.houseIndex)}/${rashi.slug}`} key={rashi.slug}><span>{String(index + 1).padStart(2, "0")}</span><b>{topic.graha.name} in the {houseName(topic.houseIndex)} in {rashi.name}</b><i>→</i></Link>)}</div>
@@ -89,7 +96,7 @@ export default async function LearnTopicPage({ params }: PageProps) {
     return <LearnShell activePath={path}>
       <LearnBreadcrumbs items={[{ label: "Grahas", href: "/learn#grahas" }, { label: topic.graha.name, href: `/learn/grahas/${topic.graha.slug}` }, { label: houseName(topic.houseIndex), href: basePath }, { label: topic.rashi.name }]} />
       <article className="learn-reading-article">
-        <div className="learn-article-hero"><span className="learn-eyebrow">{topic.graha.name.toUpperCase()} · HOUSE {topic.houseIndex + 1} · {topic.rashi.name.toUpperCase()}</span><h1>{title}</h1><LearnDescription descriptionKey={learnDescriptionKey.combination(topic.graha.slug, topic.houseIndex + 1, topic.rashi.slug)} fallback={`${title} description`} /></div>
+        <div className="learn-article-hero"><span className="learn-eyebrow">{topic.graha.name.toUpperCase()} · HOUSE {topic.houseIndex + 1} · {topic.rashi.name.toUpperCase()}</span><h1>{title}</h1><LearnDescription descriptionKey={learnDescriptionKey.combination(topic.graha.slug, topic.houseIndex + 1, topic.rashi.slug)} fallback={`${title} description`} /><LearnAppBanner /></div>
         <div className="learn-reading-content">
           <h2>Guide outline</h2><p>This page is the dedicated guide for {title}. Its interpretation, key themes, examples, and related guidance will appear here.</p>
           <h2>Explore this house</h2><p>Compare the other rashis for {topic.graha.name} in the {houseName(topic.houseIndex)}.</p>
@@ -102,7 +109,7 @@ export default async function LearnTopicPage({ params }: PageProps) {
   if (topic.kind === "house") {
     return <LearnShell activePath={path}>
       <LearnBreadcrumbs items={[{ label: "Houses", href: "/learn#houses" }, { label: houseName(topic.houseIndex) }]} />
-      <div className="learn-article-hero"><span className="learn-eyebrow">HOUSE {String(topic.houseIndex + 1).padStart(2, "0")}</span><h1>The {houseName(topic.houseIndex)} in Vedic Astrology</h1><LearnDescription descriptionKey={learnDescriptionKey.house(topic.houseIndex + 1)} fallback={`The ${houseName(topic.houseIndex)} description`} /></div>
+      <div className="learn-article-hero"><span className="learn-eyebrow">HOUSE {String(topic.houseIndex + 1).padStart(2, "0")}</span><h1>The {houseName(topic.houseIndex)} in Vedic Astrology</h1><LearnDescription descriptionKey={learnDescriptionKey.house(topic.houseIndex + 1)} fallback={`The ${houseName(topic.houseIndex)} description`} /><LearnAppBanner /></div>
       <section className="learn-article-section"><div className="learn-section-heading"><div><span>GRAHA PLACEMENTS</span><h2>Explore each graha in the {houseName(topic.houseIndex)}</h2></div></div>
         <div className="learn-house-grid">{grahas.map((graha) => <Link href={`/learn/grahas/${graha.slug}/${houseSlug(topic.houseIndex)}`} key={graha.slug}><span>✦</span><b>{graha.name} in the {houseName(topic.houseIndex)}</b><i>→</i></Link>)}</div>
       </section>
@@ -114,7 +121,7 @@ export default async function LearnTopicPage({ params }: PageProps) {
     return <LearnShell activePath={path}>
       <LearnBreadcrumbs items={[{ label: "Nakshatras", href: "/learn#nakshatras" }, { label: topic.nakshatra.name }]} />
       <article className="learn-reading-article">
-        <div className="learn-article-hero"><span className="learn-eyebrow">NAKSHATRA GUIDE · {String(index + 1).padStart(2, "0")} OF 27</span><h1>{topic.nakshatra.name} Nakshatra</h1><LearnDescription descriptionKey={learnDescriptionKey.nakshatra(topic.nakshatra.slug)} fallback={`${topic.nakshatra.name} description`} /></div>
+        <div className="learn-article-hero"><span className="learn-eyebrow">NAKSHATRA GUIDE · {String(index + 1).padStart(2, "0")} OF 27</span><h1>{topic.nakshatra.name} Nakshatra</h1><LearnDescription descriptionKey={learnDescriptionKey.nakshatra(topic.nakshatra.slug)} fallback={`${topic.nakshatra.name} description`} /><LearnAppBanner /></div>
       </article>
     </LearnShell>;
   }

@@ -3,6 +3,7 @@ import Link from "next/link";
 
 export default function SiteHeader() {
   const links = [
+    { label: "Home", href: "/" },
     { label: "Yearly Horoscope", href: "/yearly-horoscope" },
     { label: "Marriage Compatibility", href: "/marriage-compatibility" },
     { label: "Celebrity Kundali", href: "/celebrity-Kundali" },

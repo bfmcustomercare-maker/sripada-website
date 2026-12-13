@@ -15,6 +15,10 @@ export default function LearnHome() {
       <h1>Learn Vedic astrology</h1>
       <p>Browse guides to grahas, houses, and nakshatras. Follow a topic from its fundamentals to individual planetary placements and sign combinations.</p>
     </section>
+    <aside className="learn-app-banner">
+      <div><span>CONTINUE YOUR ASTROLOGY JOURNEY</span><b>Explore more with the Sripada app</b><small>Get detailed Panchangam, horoscope, and astrology features in one place.</small></div>
+      <a href="https://play.google.com/store/apps/details?id=com.sripada.panchangam" target="_blank" rel="noopener noreferrer">Get the app <span aria-hidden="true">↗</span></a>
+    </aside>
 
     <section className="learn-index-section" id="grahas">
       <div className="learn-section-heading"><div><h2>Explore the grahas</h2></div><p>Choose a graha, then follow its placement through each of the twelve houses and rashis.</p></div>

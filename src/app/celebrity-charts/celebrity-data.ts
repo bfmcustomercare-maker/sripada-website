@@ -41,6 +41,18 @@ export const celebrities: Celebrity[] = [
   chartCalculatedAt: "",
 })).sort((a, b) => a.name.localeCompare(b.name));
 
+  export function canonicalCelebrityName(profile: Pick<Celebrity, "slug" | "name" | "birthPlace">): string {
+    const normalize = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    const knownProfile = celebrities.find((person) => person.slug === profile.slug);
+    const fallbackName = knownProfile?.name ?? profile.slug.split("-").filter(Boolean).map((part) => part[0].toUpperCase() + part.slice(1)).join(" ");
+    const profileName = typeof profile.name === "string" ? normalize(profile.name) : "";
+    const birthPlace = typeof profile.birthPlace === "string" ? profile.birthPlace : "";
+    const birthplace = normalize(birthPlace);
+    const birthplaceLocality = normalize(birthPlace.split(",")[0] ?? "");
+    if (profileName && birthplace && (profileName === birthplace || profileName === birthplaceLocality)) return fallbackName;
+    return typeof profile.name === "string" ? profile.name : fallbackName;
+  }
+
 export function celebrityAge(date: string): number | null {
   if (!date) return null;
   const birth = new Date(`${date}T00:00:00`);

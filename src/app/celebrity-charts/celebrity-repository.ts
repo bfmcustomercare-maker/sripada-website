@@ -1,12 +1,14 @@
 import { collection, doc, getDocs, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "../../lib/firebase";
 import { readBrowserStorage } from "../../lib/browser-storage";
-import { celebrities, type Celebrity } from "./celebrity-data";
+import { canonicalCelebrityName, celebrities, type Celebrity } from "./celebrity-data";
 
 export interface CelebrityRepository {
   readAll(): Promise<Celebrity[]>;
   save(profile: Celebrity): Promise<Celebrity[]>;
   delete(slug: string): Promise<Celebrity[]>;
+  deleteMany(slugs: string[]): Promise<Celebrity[]>;
+  repairNamesMatchingBirthplaces(): Promise<number>;
   writeAll(profiles: Celebrity[]): Promise<void>;
 }
 
@@ -17,14 +19,16 @@ const clean = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 async function readCloudProfiles(): Promise<Celebrity[]> {
   const snapshot = await getDocs(collection(db, COLLECTION));
   return snapshot.docs.map((item) => ({ slug: item.id, ...item.data() }) as Celebrity & { deleted?: boolean })
-    .sort((a, b) => a.name.localeCompare(b.name));
+    // Tombstones intentionally contain no name; don't let sorting them make
+    // the whole read fail (which leaves the public directory on its defaults).
+    .sort((a, b) => (a.name ?? "").localeCompare(b.name ?? ""));
 }
 
 function mergeProfiles(stored: Array<Celebrity & { deleted?: boolean }>): Celebrity[] {
   const profiles = new Map(celebrities.map((person) => [person.slug, person]));
   for (const person of stored) {
     if (person.deleted) profiles.delete(person.slug);
-    else profiles.set(person.slug, person);
+    else profiles.set(person.slug, { ...person, name: canonicalCelebrityName(person) });
   }
   return [...profiles.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -53,14 +57,44 @@ const firebaseRepository: CelebrityRepository = {
   },
 
   async delete(slug) {
-    await setDoc(doc(db, COLLECTION, slug), { slug, deleted: true });
+    return this.deleteMany([slug]);
+  },
+
+  async deleteMany(slugs) {
+    for (let index = 0; index < slugs.length; index += 450) {
+      const batch = writeBatch(db);
+      for (const slug of slugs.slice(index, index + 450)) {
+        batch.set(doc(db, COLLECTION, slug), { slug, deleted: true });
+      }
+      await batch.commit();
+    }
     return this.readAll();
   },
 
+  async repairNamesMatchingBirthplaces() {
+    const snapshot = await getDocs(collection(db, COLLECTION));
+    const repairs = snapshot.docs.flatMap((item) => {
+      const profile = { slug: item.id, ...item.data() } as Celebrity & { deleted?: boolean };
+      if (profile.deleted) return [];
+      const correctedName = canonicalCelebrityName(profile);
+      return correctedName !== profile.name ? [{ ref: item.ref, name: correctedName }] : [];
+    });
+    for (let index = 0; index < repairs.length; index += 450) {
+      const batch = writeBatch(db);
+      for (const repair of repairs.slice(index, index + 450)) batch.update(repair.ref, { name: repair.name });
+      await batch.commit();
+    }
+    return repairs.length;
+  },
+
   async writeAll(profiles) {
-    const batch = writeBatch(db);
-    for (const profile of profiles) batch.set(doc(db, COLLECTION, profile.slug), clean(profile));
-    await batch.commit();
+    for (let index = 0; index < profiles.length; index += 450) {
+      const batch = writeBatch(db);
+      for (const profile of profiles.slice(index, index + 450)) {
+        batch.set(doc(db, COLLECTION, profile.slug), clean(profile));
+      }
+      await batch.commit();
+    }
   },
 };
 

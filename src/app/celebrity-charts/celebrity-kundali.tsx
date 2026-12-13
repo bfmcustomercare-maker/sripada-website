@@ -155,8 +155,8 @@ export default function CelebrityKundali({ name, slug, positions = [], chartImag
   return <>
     <div className="celebrity-chart-pair">
       {(["south", "north"] as const).map((style) => <figure className="celebrity-chart-figure" key={style}>
-        <figcaption>{style === "south" ? "South Indian style" : "North Indian style"}</figcaption>
-        {renderImages ? <Image className="celebrity-generated-chart" src={chartUrlForStyle(style)} alt={`${name} Vedic kundali chart in ${style === "south" ? "South" : "North"} Indian style`} width={style === "south" ? 480 : 400} height={style === "south" ? 480 : 400} unoptimized priority /> : <InlineKundaliChart name={name} style={style} positions={positions} />}
+        <figcaption>{style === "south" ? `${name} Birth Chart` : `${name} Birth Kundali`}</figcaption>
+        {renderImages ? <Image className="celebrity-generated-chart" src={chartUrlForStyle(style)} alt={style === "south" ? `${name} Birth Chart, South Indian style` : `${name} Birth Kundali, North Indian style`} width={style === "south" ? 480 : 400} height={style === "south" ? 480 : 400} unoptimized priority /> : <InlineKundaliChart name={name} style={style} positions={positions} />}
       </figure>)}
     </div>
     <aside className={`celebrity-app-banner ${slug === "birth-chart" ? "birth-chart-app-banner" : ""} ${bannerAction === "birth-chart" ? "birth-kundali-banner" : ""}`}>

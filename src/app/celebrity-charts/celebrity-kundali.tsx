@@ -4,7 +4,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import type { PlanetPlacement } from "./birth-chart-calculator";
-import { celebrityChartImageUrl, highFidelityChartImageUrl } from "./chart-image-url";
 import { celebrities, SHOW_CELEBRITY_PORTRAITS } from "./celebrity-data";
 import { celebrityDetailUrl } from "./celebrity-detail-url";
 
@@ -141,10 +140,12 @@ function InlineKundaliChart({ name, style, positions }: { name: string; style: "
   </svg>;
 }
 
-export default function CelebrityKundali({ name, slug, positions = [], chartImages, chartImageName, renderImages = true, bannerAction = "app", birthDate, birthTime, suggestionProfiles = celebrities }: { name: string; slug: string; positions?: PlanetPlacement[]; chartImages?: { south?: string; north?: string }; chartImageName?: string; renderImages?: boolean; bannerAction?: "app" | "birth-chart"; birthDate?: string; birthTime?: string; suggestionProfiles?: Array<{ slug: string; name: string; image?: string }> }) {
+export default function CelebrityKundali({ name, slug, positions = [], chartImages, chartImageName, chartImageVersion, renderImages = true, bannerAction = "app", birthDate, birthTime, suggestionProfiles = celebrities }: { name: string; slug: string; positions?: PlanetPlacement[]; chartImages?: { south?: string; north?: string }; chartImageName?: string; chartImageVersion?: number; renderImages?: boolean; bannerAction?: "app" | "birth-chart"; birthDate?: string; birthTime?: string; suggestionProfiles?: Array<{ slug: string; name: string; image?: string }> }) {
   const chartUrlForStyle = (style: "south" | "north") => {
-    const savedChartUrl = chartImageName === name ? chartImages?.[style] : undefined;
-    return savedChartUrl ? highFidelityChartImageUrl(savedChartUrl) : celebrityChartImageUrl({ slug, name, positions, style, includeData: true });
+    const savedChartUrl = chartImageVersion === 2 && chartImageName === name ? chartImages?.[style] : undefined;
+    if (!savedChartUrl) return undefined;
+    const revision = new URL(savedChartUrl).pathname.split("/").at(-1) ?? "chart";
+    return `/celebrity-chart-image/${encodeURIComponent(slug)}/${style}?v=${encodeURIComponent(revision)}`;
   };
   const byName = new Map(positions.map((position) => [position.name, position]));
   const currentIndex = suggestionProfiles.findIndex((person) => person.slug === slug);
@@ -156,7 +157,7 @@ export default function CelebrityKundali({ name, slug, positions = [], chartImag
     <div className="celebrity-chart-pair">
       {(["south", "north"] as const).map((style) => <figure className="celebrity-chart-figure" key={style}>
         <figcaption>{style === "south" ? `${name} Birth Chart` : `${name} Birth Kundali`}</figcaption>
-        {renderImages ? <Image className="celebrity-generated-chart" src={chartUrlForStyle(style)} alt={style === "south" ? `${name} Birth Chart, South Indian style` : `${name} Birth Kundali, North Indian style`} width={style === "south" ? 480 : 400} height={style === "south" ? 480 : 400} unoptimized priority /> : <InlineKundaliChart name={name} style={style} positions={positions} />}
+        {renderImages ? chartUrlForStyle(style) ? <a className="celebrity-chart-image-link" href={chartUrlForStyle(style)} target="_blank" rel="noopener noreferrer" aria-label={`Open ${name}'s ${style} Indian chart in a new tab`}><Image className="celebrity-generated-chart" src={chartUrlForStyle(style)!} alt={style === "south" ? `${name} Birth Chart, South Indian style` : `${name} Birth Kundali, North Indian style`} width={style === "south" ? 480 : 400} height={style === "south" ? 480 : 400} unoptimized priority /></a> : <div className="celebrity-chart-unavailable">Cloudinary chart for {name} is not available yet.</div> : <InlineKundaliChart name={name} style={style} positions={positions} />}
       </figure>)}
     </div>
     <aside className={`celebrity-app-banner ${slug === "birth-chart" ? "birth-chart-app-banner" : ""} ${bannerAction === "birth-chart" ? "birth-kundali-banner" : ""}`}>

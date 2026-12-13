@@ -236,10 +236,28 @@ type RouteHandlerConfig<Route extends AppRouteHandlerRoutes = AppRouteHandlerRou
   type __Unused = __Check
 }
 
+// Validate ../../src/app/api/admin/cloudinary/delete/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/api/admin/cloudinary/delete">> = Specific
+  const handler = {} as typeof import("../../src/app/api/admin/cloudinary/delete/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
 // Validate ../../src/app/api/birth-places/route.ts
 {
   type __IsExpected<Specific extends RouteHandlerConfig<"/api/birth-places">> = Specific
   const handler = {} as typeof import("../../src/app/api/birth-places/route.js")
+  type __Check = __IsExpected<typeof handler>
+  // @ts-ignore
+  type __Unused = __Check
+}
+
+// Validate ../../src/app/celebrity-chart-image/[slug]/[style]/route.ts
+{
+  type __IsExpected<Specific extends RouteHandlerConfig<"/celebrity-chart-image/[slug]/[style]">> = Specific
+  const handler = {} as typeof import("../../src/app/celebrity-chart-image/[slug]/[style]/route.js")
   type __Check = __IsExpected<typeof handler>
   // @ts-ignore
   type __Unused = __Check

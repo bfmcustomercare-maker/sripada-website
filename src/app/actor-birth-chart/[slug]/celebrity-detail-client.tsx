@@ -48,7 +48,7 @@ export default function CelebrityDetailClient({ slug, initialPerson, initialProf
             <div><span>Moon Sign</span><b>{moonSign || "—"}</b></div>
             <div><span>Nakshatra</span><b>{person.birthNakshatra || "—"}</b></div>
           </div>
-          <div className="celebrity-kundali-card"><CelebrityKundali name={person.name} slug={person.slug} positions={person.planetPositions} chartImages={person.chartImages} chartImageName={person.chartImageName} bannerAction="birth-chart" birthDate={person.birthDate} birthTime={person.birthTime} suggestionProfiles={profiles} /></div>
+          <div className="celebrity-kundali-card"><CelebrityKundali name={person.name} slug={person.slug} positions={person.planetPositions} chartImages={person.chartImages} chartImageName={person.chartImageName} chartImageVersion={person.chartImageVersion} bannerAction="birth-chart" birthDate={person.birthDate} birthTime={person.birthTime} suggestionProfiles={profiles} /></div>
         </section>
       </section>
     </div>

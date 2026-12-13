@@ -1,7 +1,6 @@
 import CelebrityDetailClient from "../../actor-birth-chart/[slug]/celebrity-detail-client";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { celebrityChartImageUrl, highFidelityChartImageUrl } from "../../celebrity-charts/chart-image-url";
 import { celebrityDetailUrl, celebritySlugFromDetailPath } from "../../celebrity-charts/celebrity-detail-url";
 import { getPublicCelebrityProfiles } from "../../../lib/firebase-server";
 
@@ -22,9 +21,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const description = `Explore ${person.name}’s Vedic Kundali with available birth details, Ascendant, Moon sign, nakshatra, planetary positions, and Indian-style Rashi chart views.`;
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
   const path = celebrityDetailUrl(person.slug);
-  const savedImage = person.chartImageName === person.name ? person.chartImages?.south : undefined;
-  const imagePath = savedImage ? highFidelityChartImageUrl(savedImage) : celebrityChartImageUrl({ slug: person.slug, name: person.name, positions: person.planetPositions ?? [] });
-  const image = imagePath.startsWith("http") ? imagePath : siteUrl ? `${siteUrl}${imagePath}` : imagePath;
+  const savedImage = person.chartImageVersion === 2 && person.chartImageName === person.name ? person.chartImages?.south : undefined;
+  const image = savedImage && siteUrl ? `${siteUrl}/celebrity-chart-image/${person.slug}/south` : undefined;
   return {
     title,
     description,
@@ -33,7 +31,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       title,
       description,
       type: "article",
-      images: [{ url: image, width: 480, height: 480, alt: `${person.name} Vedic birth chart` }],
+      images: image ? [{ url: image, width: 480, height: 480, alt: `${person.name} South Indian Vedic birth chart and Kundali` }] : undefined,
     },
   };
 }
@@ -46,15 +44,29 @@ export default async function CelebrityChartDetail({ params }: PageProps) {
   const person = profiles.find((item) => item.slug === slug);
   if (!person) notFound();
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  const savedImage = person?.chartImageName === person?.name ? person.chartImages?.south : undefined;
-  const imagePath = person ? (savedImage ? highFidelityChartImageUrl(savedImage) : celebrityChartImageUrl({ slug: person.slug, name: person.name, positions: person.planetPositions ?? [] })) : null;
-  const imageUrl = imagePath ? (imagePath.startsWith("http") ? imagePath : siteUrl ? `${siteUrl}${imagePath}` : imagePath) : null;
+  const savedImage = person?.chartImageVersion === 2 && person?.chartImageName === person?.name ? person.chartImages?.south : undefined;
+  const imageUrl = savedImage && siteUrl ? `${siteUrl}/celebrity-chart-image/${person.slug}/south` : null;
+  const northImageUrl = person?.chartImageVersion === 2 && person.chartImageName === person.name && person.chartImages?.north && siteUrl
+    ? `${siteUrl}/celebrity-chart-image/${person.slug}/north`
+    : null;
   const structuredData = person && imageUrl ? {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: `${person.name} Vedic Birth Chart`,
     url: siteUrl ? `${siteUrl}${celebrityDetailUrl(person.slug)}` : undefined,
-    primaryImageOfPage: imageUrl,
+    primaryImageOfPage: {
+      "@type": "ImageObject",
+      contentUrl: imageUrl,
+      name: `${person.name} South Indian Birth Chart`,
+      caption: `${person.name} South Indian style Vedic birth chart and Kundali`,
+      representativeOfPage: true,
+    },
+    image: northImageUrl ? [{
+      "@type": "ImageObject",
+      contentUrl: northImageUrl,
+      name: `${person.name} North Indian Birth Kundali`,
+      caption: `${person.name} North Indian style Vedic birth Kundali chart`,
+    }] : undefined,
   } : null;
   return <>
     {structuredData && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />}

@@ -17,6 +17,7 @@ export type Celebrity = {
   chartCalculatedAt?: string;
   chartImages?: { south?: string; north?: string };
   chartImageName?: string;
+  chartImageVersion?: number;
 };
 
 // Biography and chart fields are left empty until verified birth information is added.
@@ -62,7 +63,9 @@ export function canonicalCelebrityName(profile: Pick<Celebrity, "slug" | "name" 
 
 export function normalizeCelebrityProfile<T extends Celebrity>(profile: T): T {
   if (!celebrityNameMatchesBirthplace(profile)) return profile;
-  return { ...profile, name: canonicalCelebrityName(profile), chartImages: undefined, chartImageName: undefined };
+  // Keep the original media URLs available for admin cleanup, but the public
+  // chart component rejects them because chartImageName no longer matches.
+  return { ...profile, name: canonicalCelebrityName(profile) };
 }
 export function celebrityAge(date: string): number | null {
   if (!date) return null;

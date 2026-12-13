@@ -4,12 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent } from "react";
-import type { Celebrity } from "../../celebrity-charts/celebrity-data";
+import { normalizeCelebrityProfile, type Celebrity } from "../../celebrity-charts/celebrity-data";
 import { SHOW_CELEBRITY_PORTRAITS } from "../../celebrity-charts/celebrity-data";
 import { celebrityRepository } from "../../celebrity-charts/celebrity-repository";
 import { calculateBirthChart, geocodeBirthPlace, searchBirthPlaces, type BirthPlaceSuggestion } from "../../celebrity-charts/birth-chart-calculator";
 import { celebrityChartImageUrl } from "../../celebrity-charts/chart-image-url";
-import { saveCelebrityMedia } from "../../celebrity-charts/celebrity-media-repository";
+import { deleteCelebrityCloudinaryAssets, saveCelebrityMedia } from "../../celebrity-charts/celebrity-media-repository";
 
 type CelebrityForm = Omit<Celebrity, "slug">;
 type ImportInput = { name: string; birthDate: string; birthTime: string; birthPlace: string; sex: string };
@@ -208,13 +208,23 @@ export default function CelebrityAdminPage() {
     if (!selected.length || !window.confirm(`Delete ${selected.length} selected profile${selected.length === 1 ? "" : "s"}?`)) return;
     try {
       const deletedSlugs = selected.map((profile) => profile.slug);
+      const cloudinaryFailures: string[] = [];
+      for (const profile of selected) {
+        try {
+          await deleteCelebrityCloudinaryAssets(profile);
+        } catch {
+          cloudinaryFailures.push(profile.name);
+        }
+      }
       const next = await celebrityRepository.deleteMany(deletedSlugs);
       setProfiles(next);
       setSelectedProfiles([]);
       if (selectedSlug && deletedSlugs.includes(selectedSlug)) addNew();
-      setNotice(`Deleted ${selected.length} profile${selected.length === 1 ? "" : "s"}.`);
-    } catch {
-      setNotice("Could not delete the selected profiles.");
+      setNotice(cloudinaryFailures.length
+        ? `Deleted ${selected.length} profile(s), but Cloudinary cleanup failed for ${cloudinaryFailures.length}. Configure CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to remove those image files.`
+        : `Deleted ${selected.length} profile${selected.length === 1 ? "" : "s"} and their Cloudinary images.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? `Delete stopped: ${error.message}` : "Could not delete the selected profiles.");
     }
   }
 
@@ -229,6 +239,29 @@ export default function CelebrityAdminPage() {
     setSelectedSlug(null);
     setForm(emptyForm);
     setNotice("Add a new celebrity profile.");
+  }
+
+  async function uploadCelebrityCharts(profile: Celebrity): Promise<Celebrity> {
+    // The profile name is the JSON `name` field. If stale UI state ever put
+    // the selected place into both fields, recover from the immutable slug
+    // before generating/uploading either chart.
+    const safeProfile = normalizeCelebrityProfile(profile);
+    const chartImages: { south?: string; north?: string } = {};
+    for (const style of ["south", "north"] as const) {
+      const chartUrl = celebrityChartImageUrl({
+        slug: safeProfile.slug,
+        name: safeProfile.name,
+        positions: safeProfile.planetPositions ?? [],
+        style,
+        includeData: true,
+        version: Date.now(),
+      });
+      const response = await fetch(chartUrl, { cache: "no-store" });
+      if (!response.ok) throw new Error(`Could not generate the ${style} chart for ${safeProfile.name}.`);
+      const image = await response.blob();
+      chartImages[style] = await saveCelebrityMedia(safeProfile.slug, `kundali-${style}`, image, safeProfile.name);
+    }
+    return { ...safeProfile, chartImages, chartImageName: safeProfile.name, chartImageVersion: 2 };
   }
 
   async function save(event: FormEvent<HTMLFormElement>) {
@@ -271,29 +304,17 @@ export default function CelebrityAdminPage() {
     }
     const profile: Celebrity = { ...profileData, name, slug };
     try {
-      let completeProfile = profile;
-      if (profile.planetPositions?.length) {
-        setCalculating(true);
-        setNotice("Uploading generated chart images to Cloudinary…");
-        try {
-          const chartImages: { south?: string; north?: string } = {};
-          for (const style of ["south", "north"] as const) {
-            const response = await fetch(celebrityChartImageUrl({ slug, name, positions: profile.planetPositions, style, includeData: true }));
-            if (!response.ok) throw new Error("Could not generate the chart image.");
-            const image = await response.blob();
-            chartImages[style] = await saveCelebrityMedia(slug, `kundali-${style}`, image);
-          }
-          completeProfile = { ...profile, chartImages, chartImageName: name };
-        } finally {
-          setCalculating(false);
-        }
-      }
+      setCalculating(true);
+      setNotice("Generating and uploading both charts to Cloudinary…");
+      const completeProfile = await uploadCelebrityCharts(profile);
       const next = await celebrityRepository.save(completeProfile);
       setProfiles(next);
       setSelectedSlug(slug);
       setNotice(`Saved ${name}.`);
     } catch (error) {
       setNotice(error instanceof Error ? error.message : "Could not save this profile. Check Firebase permissions and try again.");
+    } finally {
+      setCalculating(false);
     }
   }
 
@@ -387,15 +408,9 @@ export default function CelebrityAdminPage() {
         // Generate and upload both chart formats for every imported profile.
         // When birth time is unknown, the chart is still created with its
         // sign/house framework and celebrity name, without guessed placements.
-        const chartImages: { south?: string; north?: string } = {};
-        for (const style of ["south", "north"] as const) {
-          const response = await fetch(celebrityChartImageUrl({ slug: profile.slug, name: profile.name, positions: profile.planetPositions ?? [], style, includeData: true }));
-          if (!response.ok) throw new Error(`Could not generate the ${style} chart for ${profile.name}.`);
-          chartImages[style] = await saveCelebrityMedia(profile.slug, `kundali-${style}`, await response.blob());
-        }
-        imported.push({ ...profile, chartImages, chartImageName: profile.name });
+        imported.push(await uploadCelebrityCharts(profile));
       }
-      await celebrityRepository.writeAll(imported);
+      await celebrityRepository.writeAll(imported.map(normalizeCelebrityProfile));
       setProfiles(await celebrityRepository.readAll());
       const missingTimes = importRows.filter((row) => !row.input.birthTime).length;
       setImportNotice(`Imported ${imported.length} profile(s) with the reviewed locations.${missingTimes ? ` ${missingTimes} profile(s) have no birth time, so chart placements were left blank.` : ""}`);
@@ -411,13 +426,21 @@ export default function CelebrityAdminPage() {
 
   async function remove(profile: Celebrity) {
     if (!window.confirm(`Delete ${profile.name}'s profile?`)) return;
+    let cloudinaryCleanupFailed = false;
     try {
+      try {
+        await deleteCelebrityCloudinaryAssets(profile);
+      } catch {
+        cloudinaryCleanupFailed = true;
+      }
       const next = await celebrityRepository.delete(profile.slug);
       setProfiles(next);
       if (selectedSlug === profile.slug) addNew();
-      setNotice(`Deleted ${profile.name}.`);
-    } catch {
-      setNotice("Could not delete this profile.");
+      setNotice(cloudinaryCleanupFailed
+        ? `Deleted ${profile.name}'s profile. Its Cloudinary image files could not be removed; configure CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to enable cleanup.`
+        : `Deleted ${profile.name} and its Cloudinary images.`);
+    } catch (error) {
+      setNotice(error instanceof Error ? `Delete stopped: ${error.message}` : "Could not delete this profile.");
     }
   }
 

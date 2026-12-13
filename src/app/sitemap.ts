@@ -1,5 +1,4 @@
 import type { MetadataRoute } from "next";
-import { celebrityChartImageUrl, highFidelityChartImageUrl } from "./celebrity-charts/chart-image-url";
 import { celebrityDetailUrl } from "./celebrity-charts/celebrity-detail-url";
 import { grahas, houses, houseSlug, nakshatras } from "./learn/learn-data";
 import { getPublicCelebrityProfiles, getPublicYearlyHoroscope } from "../lib/firebase-server";
@@ -30,15 +29,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${siteUrl}/marriage-compatibility`, changeFrequency: "monthly" as const, priority: 0.7 },
     { url: `${siteUrl}/planet-results/sun-in-first-house`, changeFrequency: "monthly" as const, priority: 0.6 },
   ];
-  const celebrityPages = profiles.filter((person) => person.birthDate && (person.planetPositions?.length ?? 0) > 0).map((person) => {
+  const celebrityPages = profiles.filter((person) => person.birthDate).map((person) => {
     const page = `${siteUrl}${celebrityDetailUrl(person.slug)}`;
-    const chart = (style: "south" | "north") => celebrityChartImageUrl({ slug: person.slug, name: person.name, positions: person.planetPositions ?? [], style });
-    const savedSouth = person.chartImageName === person.name && person.chartImages?.south ? highFidelityChartImageUrl(person.chartImages.south) : null;
-    const savedNorth = person.chartImageName === person.name && person.chartImages?.north ? highFidelityChartImageUrl(person.chartImages.north) : null;
+    const verifiedCharts = person.chartImageVersion === 2 && person.chartImageName === person.name;
+    const savedSouth = verifiedCharts && person.chartImages?.south ? `${siteUrl}/celebrity-chart-image/${person.slug}/south` : null;
+    const savedNorth = verifiedCharts && person.chartImages?.north ? `${siteUrl}/celebrity-chart-image/${person.slug}/north` : null;
     const portrait = SHOW_CELEBRITY_PORTRAITS && person.image ? absoluteImageUrl(person.image) : null;
+    const images = [savedSouth, savedNorth, portrait].filter((image): image is string => Boolean(image)).map(absoluteImageUrl);
     return {
       url: page,
-      images: [absoluteImageUrl(savedSouth || chart("south")), absoluteImageUrl(savedNorth || chart("north")), ...(portrait ? [portrait] : [])],
+      ...(images.length ? { images } : {}),
     };
   });
   return [...publicPages, ...learnPages, ...yearlyPages, ...celebrityPages];

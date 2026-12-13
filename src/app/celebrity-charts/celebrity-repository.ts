@@ -52,7 +52,7 @@ const firebaseRepository: CelebrityRepository = {
   },
 
   async save(profile) {
-    await setDoc(doc(db, COLLECTION, profile.slug), clean(profile));
+    await setDoc(doc(db, COLLECTION, profile.slug), clean(normalizeCelebrityProfile(profile)));
     return this.readAll();
   },
 
@@ -61,9 +61,13 @@ const firebaseRepository: CelebrityRepository = {
   },
 
   async deleteMany(slugs) {
-    for (let index = 0; index < slugs.length; index += 450) {
+    const mediaCollection = collection(db, "celebrityMedia");
+    for (let index = 0; index < slugs.length; index += 150) {
       const batch = writeBatch(db);
-      for (const slug of slugs.slice(index, index + 450)) {
+      for (const slug of slugs.slice(index, index + 150)) {
+        for (const kind of ["portrait", "kundali-south", "kundali-north"]) {
+          batch.delete(doc(mediaCollection, `${slug}--${kind}`));
+        }
         batch.set(doc(db, COLLECTION, slug), { slug, deleted: true });
       }
       await batch.commit();
@@ -81,7 +85,7 @@ const firebaseRepository: CelebrityRepository = {
     });
     for (let index = 0; index < repairs.length; index += 450) {
       const batch = writeBatch(db);
-      for (const repair of repairs.slice(index, index + 450)) batch.update(repair.ref, { name: repair.name, chartImages: deleteField(), chartImageName: deleteField() });
+      for (const repair of repairs.slice(index, index + 450)) batch.update(repair.ref, { name: repair.name, chartImages: deleteField(), chartImageName: deleteField(), chartImageVersion: deleteField() });
       await batch.commit();
     }
     return repairs.length;
@@ -91,7 +95,7 @@ const firebaseRepository: CelebrityRepository = {
     for (let index = 0; index < profiles.length; index += 450) {
       const batch = writeBatch(db);
       for (const profile of profiles.slice(index, index + 450)) {
-        batch.set(doc(db, COLLECTION, profile.slug), clean(profile));
+        batch.set(doc(db, COLLECTION, profile.slug), clean(normalizeCelebrityProfile(profile)));
       }
       await batch.commit();
     }
